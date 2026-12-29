@@ -123,6 +123,7 @@ begin
 
         if(type_length==STR)begin
             print_type<=STR;
+            print_length<=7'd0;
         end else begin
             print_type<=HEX;
             print_length<=8'd128-type_length;
