@@ -6,7 +6,7 @@
 
 -mod_name mem_pll
 -file_name mem_pll
--path D:/Users/HUIP/Desktop/OV5640_LCD800_DDR3/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

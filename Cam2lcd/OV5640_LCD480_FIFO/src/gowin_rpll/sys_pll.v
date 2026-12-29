@@ -1,10 +1,11 @@
-//Copyright (C)2014-2022 Gowin Semiconductor Corporation.
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
 //All rights reserved.
 //File Title: IP file
-//GOWIN Version: V1.9.8.07 Education
+//Tool Version: V1.9.12.04
+//IP Version: 1.0
 //Part Number: GW2A-LV18PG256C8/I7
 //Device: GW2A-18C
-//Created Time: Thu Aug 18 20:36:15 2022
+//Created Time: Tue Dec 29 21:39:25 2026
 
 module sys_pll (clkout, clkin);
 
