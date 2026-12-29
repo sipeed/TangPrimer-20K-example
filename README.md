@@ -53,10 +53,17 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
 This is the test project which is used for testing Lite-bottom and core board(Factory test).
 Including the DDR-Test project and another demo containing all other usable IO blink.
 
-### [DDR-Test](./DDR-test/LicheeTang20K_DDR_Test/README.md)
+### [DDR-Test](./DDR-test/README.md)
 
 Thanks [ZiyangYE](https://github.com/ZiyangYE) providing this example.
-Using serial-communication with 115200 baudrates to shows result.
+
+DDR3 memory test for Tang Primer 20K (GW2A-LV18PG256C8/I7), with DDR3 size
+detection, two-stage LFSR fill/check and UART result output at 115200 8N1
+(`uart_txp` on `M11`). The vendor IP and source were refreshed with **Gowin
+EDA V1.9.12.04 (89079)**; the prebuilt bitstream is
+[`ddr3_ref_design.fs.xz`](./DDR-test/LicheeTang20K_DDR_Test/ddr3_ref_design.fs.xz).
+See [DDR-test/README.md](./DDR-test/README.md) for build steps, expected UART
+output and pin constraints.
 
 ### SPI_lcd
 
