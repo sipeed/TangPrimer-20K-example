@@ -220,7 +220,7 @@ generate
 		    10'd200: lut_data <= {8'h78 , 24'h530c_06};
 		    10'd201: lut_data <= {8'h78 , 24'h5025_00};
 			//system clock divider
-		    10'd202: lut_data <= {8'h78 , 24'h3035_11};	// 41:15fps, 21:30Fps, 11:60Fps
+		    10'd202: lut_data <= {8'h78 , 24'h3035_21};	// 30fps (sysdiv=2): halves DVP PCLK to ~74.25MHz for reliable 1x drive and lower sensor heat (41:15fps, 21:30Fps, 11:60Fps)
 		    10'd203: 
 				if(USE_4vs3_frame)
 					 lut_data <= {8'h78 , 24'h3036_72}; // PLL multiplier, 800x600(0x5A)
@@ -299,6 +299,7 @@ generate
 			10'd246: lut_data <= {8'h78 , 24'h3031_08}; //Bypass regulator
 	        // DRIVE_CAPABILITY (0x302c): 0x02=1x, 0x42=2x, 0x82=3x, 0xC2=4x.
 	        // Warning: raising drive above 0x02 can cause severe sensor heating on this module.
+	        // Keep 1x drive together with 30fps (sysdiv=2): 60fps DVP PCLK ~148.5MHz showed bit errors at 1x/2x.
 	        10'd247: lut_data <= {8'h78 , 24'h302c_02}; //Confirmed default: output drive 1x
 			10'd248: lut_data <= {8'hff , 24'hffff_ff};
 			default: lut_data <= {8'h00 , 24'h0000_00};

@@ -63,6 +63,7 @@ module top #(
     wire[DATA_WIDTH-1:0]   rd_data            ;   
     wire                   err                ;
     wire                   ddr_rst            ;
+    wire                   init_calib_complete;
 
     //According to IP parameters to choose
     `define	    WR_VIDEO_WIDTH_16
@@ -95,11 +96,14 @@ module top #(
 
     wire[15:0]                      cmos_16bit_data;
     wire                            cmos_16bit_clk;
+    wire                            cmos_16bit_wr;
     wire[15:0] 						write_data;
 
     wire[7:0]                       lut_index;
-    wire[31:0]                      lut_data;
+    wire[31:0]                      lut_data/*synthesis syn_keep=1*/;
     wire                            i2c_err;
+    wire                            clk_37M;
+    wire                            sccb_clk;
     
     wire                            rstni; 
     key_debounce u_key_debounce (
@@ -110,6 +114,7 @@ module top #(
     );
 
     reg [4:0] cmos_vs_cnt;
+    wire cmos_vs_div_out;
     always@(posedge cmos_vsync) 
         cmos_vs_cnt <= cmos_vs_cnt + 1'b1;
 
@@ -124,31 +129,6 @@ module top #(
     assign state_led[2] = ~TMDS_pll_lock;
     assign state_led[1] = ~DDR_pll_lock; 
     assign state_led[0] = ~init_calib_complete;
-
-
-    wire [15:0] HActive;
-    wire HA_valid;
-    wire [15:0] VActive;
-    wire VA_valid;
-    wire [7:0] fps;
-    wire fps_valid;
-
-    timing_check#(
-        .REFCLK_FREQ_MHZ(50),
-        .IS_2Pclk_1Pixel("true")
-    ) timing_check_5640(
-        .Refclk(clk),
-        .pxl_clk(cmos_pclk),
-        .rst_n(rstni),
-        .video_de(cmos_href),
-        .video_vsync(cmos_vsync),
-        .H_Active(HActive),
-        .Ha_updated(HA_valid),
-        .V_Active(VActive),
-        .va_updated(VA_valid),
-        .fps(fps),
-        .fps_valid(fps_valid)
-    ); 
 
     //generate the CMOS sensor clock and the SDRAM controller, I2C controller clock
     wire clk_35M, clk_50M, cmos_clk;
