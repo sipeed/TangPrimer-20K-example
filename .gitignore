@@ -1,13 +1,55 @@
+# Tang Primer 20K demo repository ignores
+# Pattern style references:
+#   GW5AST/TangMega-138KPro-example/.gitignore
+#   GW5AST/AE350/.gitignore
+#   GW5AST/SATA/.gitignore
+#   GW5AST/SOFT_USB/.gitignore
+
+# Gowin IDE user files and generated implementation output
 *.gprj.user
+*.gar
+*.gar.log
+**/impl/gwsynthesis/
+**/impl/pnr/
+**/impl/temp/
+**/temp/
+
+# Gowin MCP / editor workspace scratch
+**/.gowin_mcp/
+.opencode/
 .vscode/
+
+# Raw bitstreams are never tracked; prebuilt deliverables use *.fs.xz
+*.fs
+
+# Generated temporary, simulation and parser outputs
 *style.css
 *rtl_parser.result
 *rtl_parser_arg.json
 *_syn_resource.html
 *_syn_rsc.xml
 *_syn.rpt.html
-*impl/temp/
-*gwsynthesis/
-*pnr/
 *_tb*
 *_tmp.v
+**/*_tmp.*
+**/*_tmp/
+*.vvp
+*.vcd
+*.fst
+*.wdb
+*.jou
+*.out
+**/__pycache__/
+*.pyc
+*.log
+
+# Local editor / OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*~
