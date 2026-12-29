@@ -98,8 +98,11 @@ Refreshed with **Gowin EDA V1.9.12.04 (89079)**; the OV5640 is configured for
 1280x720 30 fps capture with 1x pad drive for DVP signal integrity and lower
 sensor heating while the frame buffer drives 60 Hz HDMI. See
 [README.md](./Cam2HDMI/README.md), [CHANGELOG.md](./Cam2HDMI/CHANGELOG.md)
-and the prebuilt
-[`OV5640_HDMI720P.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P.fs.xz).
+and the recommended prebuilt
+[`OV5640_HDMI720P.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P.fs.xz);
+the original 60 fps/4x-drive prebuilt is preserved separately as
+[`OV5640_HDMI720P_60fps_legacy.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P_60fps_legacy.fs.xz)
+for comparison/rollback (clean image but higher sensor heat).
 
 ### Cam2lcd
 

@@ -25,6 +25,33 @@ The upstream baseline of this directory is repository commit
   existed (`OV5640_HDMI720P_process_config.json` and
   `project_process_config.json`).
 
+## [2026-12-29] - Preserve legacy 60fps prebuilt bitstream
+
+### Added
+
+- `OV5640_HDMI720P_60fps_legacy.fs.xz`: the original baseline prebuilt
+  preserved byte-for-byte as a separate legacy comparison/rollback image:
+  150,028 bytes, SHA-256
+  `ae73ab264af5efd0f1402f3af29b335069c453f5686587b204a01b5c3108e531`;
+  header Tool Version `V1.9.12.02_SP1(64-bit) (84852)`, CheckSum/UserCode
+  `0x2D3B`/`0x00002D3B`, Created Time `Thu Apr 9 11:42:33 2026`.
+  Configuration: 60 fps camera capture (`0x3035=0x11`), 4x OV5640 pad
+  drive (`0x302c=0xC2`), HDMI 1280x720 60 Hz output.
+
+### Changed
+
+- `OV5640_HDMI720P.fs.xz` remains the recommended V1.9.12.04 prebuilt
+  (30 fps camera capture + 1x pad drive, HDMI 1280x720 60 Hz output from
+  the frame buffer). The legacy prebuilt is kept only as a separate file
+  for comparison or rollback and does not replace the recommended image.
+
+### Notes
+
+- The legacy 60 fps/4x-drive prebuilt produces a clean HDMI image (verified
+  by USB HDMI capture during this maintenance round) but causes
+  significantly higher OV5640 sensor heating; it is not recommended for
+  extended operation. Use `OV5640_HDMI720P.fs.xz` for normal use.
+
 ## [2026-12-29] - Gowin V1.9.12.04 refresh, clean OV5640 1280x720 image, thermal fix
 
 ### Added

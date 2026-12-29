@@ -30,7 +30,9 @@ board, OV5640 camera and HDMI connector on the Dock/carrier board.
   done, camera vsync activity, TMDS PLL lock, DDR PLL lock and DDR3
   calibration complete.
 - Prebuilt bitstream `OV5640_HDMI720P.fs.xz` (xz-compressed) plus complete
-  Gowin EDA V1.9.12.04 project sources.
+  Gowin EDA V1.9.12.04 project sources. The original 60 fps/4x-drive
+  baseline prebuilt is also preserved separately as
+  `OV5640_HDMI720P_60fps_legacy.fs.xz` for comparison/rollback; see below.
 
 ## Directory structure
 
@@ -39,7 +41,8 @@ board, OV5640 camera and HDMI connector on the Dock/carrier board.
 | -- CHANGELOG.md                           --> change history and verification record
 | -- OV5640_HDMI720P_DDR3
      | -- OV5640_HDMI720P.gprj              --> Gowin project (top module: top)
-     | -- OV5640_HDMI720P.fs.xz             --> prebuilt bitstream (xz compressed)
+     | -- OV5640_HDMI720P.fs.xz             --> prebuilt bitstream (V1.9.12.04, 30fps + 1x drive, recommended)
+     | -- OV5640_HDMI720P_60fps_legacy.fs.xz --> preserved legacy V1.9.12.02_SP1 prebuilt (60fps + 4x drive, comparison only)
      | -- impl
      |    | -- OV5640_HDMI720P_process_config.json --> authoritative process configuration
      | -- src
@@ -100,10 +103,20 @@ Please confirm the following conditions:
 - Open `OV5640_HDMI720P_DDR3/OV5640_HDMI720P.gprj` in Gowin EDA
   V1.9.12.04 (89079), build the project (`top` module), and download the
   resulting bitstream to SRAM.
-- Alternatively, use the prebuilt `OV5640_HDMI720P.fs.xz`: decompress it
-  with `xz -d OV5640_HDMI720P.fs.xz` and load the resulting `.fs` to SRAM
-  with the Gowin Programmer. SRAM load is sufficient for testing; do not
-  write Flash/SD unless intended.
+- Alternatively, use the prebuilt `OV5640_HDMI720P.fs.xz` (recommended,
+  Gowin V1.9.12.04, 30 fps capture + 1x drive): decompress it with
+  `xz -d OV5640_HDMI720P.fs.xz` and load the resulting `.fs` to SRAM with
+  the Gowin Programmer. SRAM load is sufficient for testing; do not write
+  Flash/SD unless intended.
+- Legacy comparison prebuilt: `OV5640_HDMI720P_60fps_legacy.fs.xz` is the
+  original baseline prebuilt preserved byte-for-byte (Gowin
+  V1.9.12.02_SP1, UserCode `0x00002D3B`, 60 fps OV5640 capture with 4x pad
+  drive `0x302c=0xC2`). It produces a clean 1280x720 HDMI 60 Hz image and is
+  kept for comparison or rollback to the old behavior, but the 4x drive +
+  60 fps camera configuration causes significantly higher OV5640 sensor
+  heating and is **not recommended for extended use**. The recommended
+  prebuilt remains `OV5640_HDMI720P.fs.xz` (30 fps capture + 1x drive,
+  HDMI still 1280x720 60 Hz from the frame buffer).
 - Connect the OV5640 camera module and an HDMI display, then press `S0`
   (reset) if needed. The original design gates camera reset/configuration and
   frame buffer reset with **`hdmi_hpd`** (`J11`), so the display must assert
@@ -219,7 +232,10 @@ summary.
 - Bitstream/build hashes and the full verification summary are recorded in
   [`CHANGELOG.md`](./CHANGELOG.md) and the workspace worklog. Raw `.fs`
   files are build outputs only (ignored); `OV5640_HDMI720P.fs.xz` is the
-  tracked prebuilt deliverable.
+  tracked recommended prebuilt deliverable, and
+  `OV5640_HDMI720P_60fps_legacy.fs.xz` preserves the original baseline
+  prebuilt for comparison/rollback (see `CHANGELOG.md` for hashes and
+  header details).
 
 ## License
 
