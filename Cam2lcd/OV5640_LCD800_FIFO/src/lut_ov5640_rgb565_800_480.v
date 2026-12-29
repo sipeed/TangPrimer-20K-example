@@ -1,5 +1,6 @@
 module lut_ov5640_rgb565_800_480(
 	input[9:0]             lut_index,   //Look-up table address
+	input                  cam_60fps,   //0: 30fps default, 1: 60fps
 	output reg[31:0]       lut_data     //Device address (8bit I2C address), register address, register data
 );
 
@@ -215,7 +216,7 @@ begin
 	    10'd206: lut_data <= {8'h78 , 24'h502500};
 	    10'd207: lut_data <= {8'h78 , 24'h300802}; // wake up from standby, bit[6]
 	    10'd208: lut_data <= {8'h78 , 24'h303511};// PLL
-	    10'd209: lut_data <= {8'h78 , 24'h30368C};// PLL
+	    10'd209: lut_data <= {8'h78 , 16'h3036, (cam_60fps ? 8'h8C : 8'h46)};// PLL 46-30fps (default), 8c-60fps
 	    10'd210: lut_data <= {8'h78 , 24'h3c0708};// light meter 1 threshold [7:0]
 	    10'd211: lut_data <= {8'h78 , 24'h382047};// Sensor flip off, ISP flip on
 	    10'd212: lut_data <= {8'h78 , 24'h382101};// Sensor mirror on, ISP mirror on, H binning on
@@ -264,6 +265,7 @@ begin
 	    // DRIVE_CAPABILITY (0x302c): 0x02=1x, 0x42=2x, 0x82=3x, 0xC2=4x.
 	    // Warning: raising drive above 0x02 can cause severe sensor heating on this module.
 		10'd255: lut_data <= {8'h78 , 24'h302c02}; //Confirmed default: output drive 1x
+	    10'd256: lut_data <= {8'hff , 24'hffffff}; // end marker (I2C config done)
 		default:lut_data <= {8'h00,16'h0000,8'h00};
 	endcase
 end

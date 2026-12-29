@@ -38,6 +38,8 @@ module top(
 	output[4:0]                 lcd_b	           //lcd blue
 );
 
+parameter CAMERA_60FPS = 0; // 0: 30fps default, 1: enable 60fps camera mode
+
 //memory interface
 wire                   memory_clk         ;
 wire                   dma_clk         	  ;
@@ -91,7 +93,9 @@ wire                            cmos_16bit_clk;
 wire[15:0] 						write_data;
 
 wire[9:0]                       lut_index;
-wire[31:0]                      lut_data;
+wire[31:0]                      lut_data/*synthesis syn_keep=1*/;
+wire                            cam_60fps_sel;
+assign cam_60fps_sel = (CAMERA_60FPS != 0);
 
 assign cmos_xclk = cmos_clk;
 assign cmos_pwdn = 1'b0;
@@ -101,6 +105,7 @@ assign write_data = {cmos_16bit_data[4:0],cmos_16bit_data[10:5],cmos_16bit_data[
 //状态指示灯
 // assign state_led[3] = 
 // assign state_led[2] = 
+assign state_led[3:2] = 2'b00; // unused LEDs
 assign state_led[1] = rst_n; //复位指示灯
 assign state_led[0] = init_calib_complete; //DDR3初始化指示灯
 
@@ -138,6 +143,7 @@ i2c_config i2c_config_m0(
 //configure look-up table
 lut_ov5640_rgb565_800_480 lut_ov5640_rgb565_800_480_m0(
 	.lut_index                  (lut_index                ),
+	.cam_60fps                  (cam_60fps_sel            ),
 	.lut_data                   (lut_data                 )
 );
 //CMOS sensor 8bit data is converted to 16bit data
@@ -157,16 +163,16 @@ syn_gen syn_gen_inst
 (                                   
     .I_pxl_clk   (video_clk       ),//40MHz      //65MHz      //74.25MHz    //148.5
     .I_rst_n     (rst_n           ),//800x600    //1024x768   //1280x720    //1920x1080    
-    .I_h_total   (16'd1056        ),// 16'd1056  // 16'd1344  // 16'd1650   // 16'd2200  
-    .I_h_sync    (16'd128          ),// 16'd128   // 16'd136   // 16'd40     // 16'd44   
-    .I_h_bporch  (16'd88          ),// 16'd88    // 16'd160   // 16'd220    // 16'd148   
-    .I_h_res     (16'd800         ),// 16'd800   // 16'd1024  // 16'd1280   // 16'd1920  
-    .I_v_total   (16'd628         ),// 16'd628   // 16'd806   // 16'd750    // 16'd1125   
-    .I_v_sync    (16'd4           ),// 16'd4     // 16'd6     // 16'd5      // 16'd5      
-    .I_v_bporch  (16'd23          ),// 16'd23    // 16'd29    // 16'd20     // 16'd36      
-    .I_v_res     (16'd600         ),// 16'd600   // 16'd768   // 16'd720    // 16'd1080   
+    .I_h_total   (16'd1056        ),//800x480: 1056
+    .I_h_sync    (16'd128         ),// 128
+    .I_h_bporch  (16'd88          ),// 88
+    .I_h_res     (16'd800         ),// 800
+    .I_v_total   (16'd505         ),//800x480: 480+1+3+21 = 505
+    .I_v_sync    (16'd3           ),// 3
+    .I_v_bporch  (16'd21          ),// 21
+    .I_v_res     (16'd480         ),// 480
     .I_rd_hres   (16'd800         ),
-    .I_rd_vres   (16'd600         ),
+    .I_rd_vres   (16'd480         ),
     .I_hs_pol    (1'b1            ),//HS polarity , 0:负极性，1：正极性
     .I_vs_pol    (1'b1            ),//VS polarity , 0:负极性，1：正极性
     .O_rden      (syn_off0_re     ),

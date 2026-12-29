@@ -38,6 +38,8 @@ module top(
 	output[4:0]                 lcd_b	           //lcd blue
 );
 
+parameter CAMERA_60FPS = 0; // 0: 30fps default, 1: enable 60fps camera mode
+
 //memory interface
 wire                   memory_clk         ;
 wire                   dma_clk         	  ;
@@ -91,7 +93,9 @@ wire                            cmos_16bit_clk;
 wire[15:0] 						write_data;
 
 wire[9:0]                       lut_index;
-wire[31:0]                      lut_data;
+wire[31:0]                      lut_data/*synthesis syn_keep=1*/;
+wire                            cam_60fps_sel;
+assign cam_60fps_sel = (CAMERA_60FPS != 0);
 
 assign cmos_xclk = cmos_clk;
 assign cmos_pwdn = 1'b0;
@@ -101,6 +105,7 @@ assign write_data = {cmos_16bit_data[4:0],cmos_16bit_data[10:5],cmos_16bit_data[
 //状态指示灯
 // assign state_led[3] = 
 // assign state_led[2] = 
+assign state_led[3:2] = 2'b00; // unused LEDs
 assign state_led[1] = rst_n; //复位指示灯
 assign state_led[0] = init_calib_complete; //DDR3初始化指示灯
 
@@ -138,6 +143,7 @@ i2c_config i2c_config_m0(
 //configure look-up table
 lut_ov5640_rgb565_480_272 lut_ov5640_rgb565_480_272_m0(
 	.lut_index                  (lut_index                ),
+	.cam_60fps                  (cam_60fps_sel            ),
 	.lut_data                   (lut_data                 )
 );
 //CMOS sensor 8bit data is converted to 16bit data
