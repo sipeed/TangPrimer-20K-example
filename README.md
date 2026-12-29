@@ -114,9 +114,14 @@ There is demo for micarray board.
 
 This runs a `rv32ic` rocket core with a UART peripheral attached. This example system outputs `A` via UART infinitely.
 
-### WS2812
+### [WS2812](./WS2812/README.md)
 
-A demo for onboard ws2812 led.
+Smooth HSV hue-rotating gradient for the onboard WS2812 LED, with fixed-point
+HSV->RGB (hue 0..359, S=200, V=30, 10 fps) and deterministic WS2812 timing on
+27 MHz (`clk` H11, `WS2812` T9). Refreshed with **Gowin EDA V1.9.12.04
+(89079)**; see [README.md](./WS2812/README.md),
+[CHANGELOG.md](./WS2812/CHANGELOG.md) and the prebuilt
+[`WS2812.fs.xz`](./WS2812/WS2812.fs.xz).
 
 ### USB
 
