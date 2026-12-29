@@ -1,99 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+// WS2812 smooth HSV hue demo for Tang Primer 20K.
+// Reference: Sipeed TangMega-138K-example/ws2812 (Apache-2.0,
+// Copyright (c) 2024 Shenzhen Sipeed Technology Co., Ltd.).
+// Adapted for GW2A-LV18PG256C8/I7: 27 MHz clk (H11), WS2812 pin T9.
+//
+// Smooth HSV hue rotation on the onboard WS2812 LED:
+//   - Hue 0..359 advances one degree per completed frame.
+//   - Saturation = 200/255, Value = 30/255 (matches the Sipeed reference).
+//   - WS2812 frame period is 100 ms (FPS=10), giving a ~36 s full hue cycle.
+//   - No external reset pin: an internal 8-bit power-on counter holds the
+//     logic in reset for the first 128 clocks after configuration.
+
 module top (
-	input 		clk,  //输入 时钟源  
-
-	output reg WS2812 //输出到WS2812的接口
-	
+    input  wire clk,      // 27 MHz board clock, pin H11
+    output wire WS2812    // WS2812 data out, pin T9
 );
-parameter WS2812_NUM 	= 1  - 1     ; // WS2812的LED数量(1从0开始)
-parameter WS2812_WIDTH 	= 24 	     ; // WS2812的数据位宽
-parameter CLK_FRE 	 	= 27_000_000	 	 ; // CLK的频率(mHZ)
 
-parameter DELAY_1_HIGH 	= (CLK_FRE / 1_000_000 * 0.85 )  - 1; //≈850ns±150ns     1 高电平时间
-parameter DELAY_1_LOW 	= (CLK_FRE / 1_000_000 * 0.40 )  - 1; //≈400ns±150ns 	 1 低电平时间
-parameter DELAY_0_HIGH 	= (CLK_FRE / 1_000_000 * 0.40 )  - 1; //≈400ns±150ns 	 0 高电平时间
-parameter DELAY_0_LOW 	= (CLK_FRE / 1_000_000 * 0.85 )  - 1; //≈850ns±150ns     0 低电平时间
-parameter DELAY_RESET 	= (CLK_FRE / 10 ) - 1; //0.1s 复位时间 ＞50us
+    // Internal power-on reset: rst_n is low for the first 128 clk cycles.
+    reg [7:0] por_cnt = 8'd0;
+    wire rst_n = por_cnt[7];
 
-parameter RESET 	 		= 0; //状态机声明
-parameter DATA_SEND  		= 1;
-parameter BIT_SEND_HIGH   	= 2;
-parameter BIT_SEND_LOW   	= 3;
+    always @(posedge clk) begin
+        if (!por_cnt[7]) begin
+            por_cnt <= por_cnt + 8'd1;
+        end
+    end
 
-reg [ 1:0] state       = 0; // synthesis preserve //主状态机控制
-reg [ 8:0] bit_send    = 0; // amount of bit sent // increase it for larger led strips/matrix
-reg [ 8:0] data_send   = 0; // amount of data sent // increase it for larger led strips/matrix
-reg [31:0] clk_count   = 0; // 延时控制
-reg [23:0] WS2812_data = 24'd1; // WS2812的颜色数据
+    parameter [7:0] SATURATION = 8'd200;
+    parameter [7:0] VALUE      = 8'd30;
+    parameter integer FPS      = 10;
 
-always@(posedge clk)
-	case (state)
-		RESET:begin
-			WS2812 <= 0;
+    reg [8:0] hue = 9'd0;
+    wire frame_done;
 
-			if (clk_count < DELAY_RESET) 
-				clk_count <= clk_count + 1;
-			else begin
-				clk_count <= 0;
-				WS2812_data <= {WS2812_data[22:0],WS2812_data[23]};//颜色移位循环显示
-				state <= DATA_SEND;
-			end
-		end
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            hue <= 9'd0;
+        end else if (frame_done) begin
+            if (hue >= 9'd359) begin
+                hue <= 9'd0;
+            end else begin
+                hue <= hue + 9'd1;
+            end
+        end
+    end
 
-		DATA_SEND:
-			if (data_send == WS2812_NUM && bit_send == WS2812_WIDTH)begin 
-				data_send <= 0;
-				bit_send  <= 0;
-				state <= RESET;
-			end 
-			else if (bit_send < WS2812_WIDTH) begin
-				state    <= BIT_SEND_HIGH;
-			end
-			else begin// if (bit_send == WS2812_WIDTH)
-				data_send <= data_send + 1;
-				bit_send  <= 0;
-				state    <= BIT_SEND_HIGH;
-			end
-			
-		BIT_SEND_HIGH:begin
-			WS2812 <= 1;
+    wire [7:0] led_r;
+    wire [7:0] led_g;
+    wire [7:0] led_b;
 
-			if (WS2812_data[bit_send]) 
-				if (clk_count < DELAY_1_HIGH)
-					clk_count <= clk_count + 1;
-				else begin
-					clk_count <= 0;
-					state    <= BIT_SEND_LOW;
-				end
-			else 
-				if (clk_count < DELAY_0_HIGH)
-					clk_count <= clk_count + 1;
-				else begin
-					clk_count <= 0;
-					state    <= BIT_SEND_LOW;
-				end
-		end
+    hsv2rgb hsv2rgb_inst (
+        .clk(clk),
+        .rst_n(rst_n),
+        .hue(hue),
+        .saturation(SATURATION),
+        .value(VALUE),
+        .r(led_r),
+        .g(led_g),
+        .b(led_b)
+    );
 
-		BIT_SEND_LOW:begin
-			WS2812 <= 0;
+    ws2812 #(
+        .CLK_FREQ(27_000_000),
+        .FPS(FPS),
+        .USED_LED(1)
+    ) ws2812_inst (
+        .clk(clk),
+        .rst_n(rst_n),
+        .red(led_r),
+        .green(led_g),
+        .blue(led_b),
+        .dout(WS2812),
+        .frame_done(frame_done)
+    );
 
-			if (WS2812_data[bit_send]) 
-				if (clk_count < DELAY_1_LOW) 
-					clk_count <= clk_count + 1;
-				else begin
-					clk_count <= 0;
-
-					bit_send <= bit_send + 1;
-					state    <= DATA_SEND;
-				end
-			else 
-				if (clk_count < DELAY_0_LOW) 
-					clk_count <= clk_count + 1;
-				else begin
-					clk_count <= 0;
-					
-					bit_send <= bit_send + 1;
-					state    <= DATA_SEND;
-				end
-		end
-	endcase
 endmodule
