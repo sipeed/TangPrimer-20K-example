@@ -27,6 +27,7 @@ PBGA256), 27 MHz board clock on `H11`, 1 Gbit DDR3 SDRAM
 
 ```
 | -- README.md                              --> this document
+| -- CHANGELOG.md                           --> change history
 | -- LicheeTang20K_DDR_Test
      | -- ddr3_ref_design.gprj              --> Gowin project
      | -- ddr3_ref_design.fs.xz             --> prebuilt bitstream (xz compressed)
@@ -115,6 +116,9 @@ variant).
 | LEDs / buttons | none | No LED or button is used by this demo |
 
 ## Development notes
+
+See [`CHANGELOG.md`](./CHANGELOG.md) for the change history and verification
+summary.
 
 - The DDR3 Memory Interface IP was regenerated with the pinned Gowin EDA
   **V1.9.12.04 (89079)** for `GW2A-LV18PG256C8/I7` (`gw2a18c-011`). The
