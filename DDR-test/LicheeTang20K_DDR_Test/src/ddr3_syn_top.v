@@ -48,9 +48,6 @@ module ddr3_syn_top
   wire                        pll_lock;
 
 
-  assign ddr_cs = 1'b0;
-
-
   wire rst_n;
   wire clk_x1;
   //IDK why Gowin Set the addr width to 28. But it should be 27
@@ -140,7 +137,7 @@ module ddr3_syn_top
                               .ddr_rst         (),
                               .O_ddr_addr      (ddr_addr),
                               .O_ddr_ba        (ddr_bank),
-                              .O_ddr_cs_n      (ddr_cs1),
+                              .O_ddr_cs_n      (ddr_cs),
                               .O_ddr_ras_n     (ddr_ras),
                               .O_ddr_cas_n     (ddr_cas),
                               .O_ddr_we_n      (ddr_we),
