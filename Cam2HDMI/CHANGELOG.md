@@ -17,11 +17,13 @@ The upstream baseline of this directory is repository commit
   with header Tool Version `V1.9.12.02_SP1(64-bit) (84852)`, CheckSum/UserCode
   `0x2D3B`/`0x00002D3B`, Created Time `Thu Apr 9 11:42:33 2026`. It was built
   before the `0x302c` drive-strength fix and used 4x pad drive.
-- 23 tracked old-IDE files under `src/*/temp/**` contained scratch logs and
-  scratch project files with absolute Windows tool/project paths; 5 stale
-  `*.vo` post-PnR models (V1.9.12.02_SP1, not listed in the `.gprj`) were
-  tracked; two conflicting process configs existed
-  (`OV5640_HDMI720P_process_config.json` and `project_process_config.json`).
+- 30 tracked old-IDE scratch files under `src/*/temp/**` (part of 23
+  tracked Cam2HDMI files containing absolute Windows tool/project paths,
+  together with generated wrappers and `.mod` sources) contained scratch
+  logs/project files; 5 stale `*.vo` post-PnR models (V1.9.12.02_SP1, not
+  listed in the `.gprj`) were tracked; two conflicting process configs
+  existed (`OV5640_HDMI720P_process_config.json` and
+  `project_process_config.json`).
 
 ## [2026-12-29] - Gowin V1.9.12.04 refresh, clean OV5640 1280x720 image, thermal fix
 
@@ -86,7 +88,7 @@ The upstream baseline of this directory is repository commit
 
 - Regenerated all vendor IP for pinned Gowin V1.9.12.04 instead of mixed
   V1.9.12.02_SP1 outputs.
-- Removed tracked old-IDE scratch directories `src/*/temp/**` (23 files)
+- Removed tracked old-IDE scratch files under `src/*/temp/**` (30 files)
   and stale `.vo` post-PnR models (5 files), plus the conflicting duplicate
   `impl/project_process_config.json`. Build verified with only the named
   process config; no FileList entries referenced the removed files.
