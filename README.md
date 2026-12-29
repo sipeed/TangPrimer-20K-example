@@ -17,6 +17,7 @@
     - [DDR-Test](#ddr-test)
     - [SPI\_lcd](#spi_lcd)
     - [RGB\_lcd](#rgb_lcd)
+    - [Cam2HDMI](#cam2hdmi)
     - [Cam2lcd](#cam2lcd)
     - [Micarray](#micarray)
     - [rocket](#rocket)
@@ -88,6 +89,17 @@ Colorbar on screen
 | rgb_lcd_4.3inch_colorbar                                    | rgb_lcd_5inch_colorbar                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------- |
 | ![lcd_4.3inch_colorbar](./.assets/lcd_4.3inch_colorbar.jpg) | ![lcd_5inch_colorbar](./.assets/lcd_5inch_colorbar.jpg) |
+
+### [Cam2HDMI](./Cam2HDMI/README.md)
+
+OV5640 camera capture to 1280x720 HDMI output using a DDR3 triple frame
+buffer, OV5640 SCCB initialization and a Gowin DVI_TX/TMDS transmitter.
+Refreshed with **Gowin EDA V1.9.12.04 (89079)**; the OV5640 is configured for
+1280x720 30 fps capture with 1x pad drive for DVP signal integrity and lower
+sensor heating while the frame buffer drives 60 Hz HDMI. See
+[README.md](./Cam2HDMI/README.md), [CHANGELOG.md](./Cam2HDMI/CHANGELOG.md)
+and the prebuilt
+[`OV5640_HDMI720P.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P.fs.xz).
 
 ### Cam2lcd
 
