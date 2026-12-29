@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
 # DDR-test Changelog
 
 All notable changes to the DDR-test demo for the Sipeed Tang Primer 20K

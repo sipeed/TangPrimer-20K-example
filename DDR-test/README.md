@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
 # DDR-test - a DDR3 read & write test demo for Sipeed Tang Primer 20K
 
 This project is a DDR3 memory test firmware for the Gowin **GW2A-LV18PG256C8/I7**
@@ -161,4 +163,8 @@ Gowin IP implementation running at DDR3-800.
 
 ## License
 
-See [`LicheeTang20K_DDR_Test/LICENSE`](./LicheeTang20K_DDR_Test/LICENSE).
+Documentation in this directory is provided under CC-BY-SA-4.0 (see the
+SPDX header at the top of this file and `CHANGELOG.md`). The original
+DDR-test source is under the BSD 3-Clause License in
+[`LicheeTang20K_DDR_Test/LICENSE`](./LicheeTang20K_DDR_Test/LICENSE);
+Gowin-generated vendor IP retains Gowin's terms.
