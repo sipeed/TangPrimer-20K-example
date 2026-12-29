@@ -88,3 +88,7 @@ Time `Tue Feb 28 21:15:58 2023`. There was no WS2812 README/CHANGELOG.
   `.fs.xz` SHA-256
   `3a2ca4fc60540a08933994781c29a0ca19c8c1fd65a4d7ca4e4f84d4042203e9`
   (15,724 bytes, `xz -dc` round-trip byte-identical).
+- Hardware verification (SRAM load only, no Flash/SD write): the built
+  bitstream was loaded to SRAM with the Gowin Programmer, reporting User Code
+  `0x00007E3B` and Status Code `0x00006020`; the smooth HSV hue rotation on
+  the onboard WS2812 LED was visually confirmed on the Tang Primer 20K.

@@ -115,6 +115,10 @@ Please confirm the following conditions:
   `+13.118 ns` on `clk_27` (Fmax `41.807 MHz` @27 MHz constraint); resources
   `338/20736` Logic (320 LUT, 18 ALU), `118/16173` registers, `2` MULT9X9;
   pins report `clk` H11 LVCMOS33 and `WS2812` T9 LVCMOS33.
+- Hardware verification: the built bitstream was loaded to SRAM (no
+  Flash/SD write) with the Gowin Programmer and reported User Code
+  `0x00007E3B` / Status Code `0x00006020`; the smooth HSV hue rotation on
+  the onboard WS2812 LED was visually confirmed on the board.
 - Bitstream/build hashes and the full verification summary are recorded in
   [`CHANGELOG.md`](./CHANGELOG.md) and the workspace worklog. Raw `.fs`
   files are build outputs only (ignored); `WS2812.fs.xz` is the tracked
