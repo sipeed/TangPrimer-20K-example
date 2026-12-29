@@ -9,6 +9,14 @@ The upstream baseline of this directory is repository commit
 `e469df4c0c9c41824f405a8515decf24ef1e8e6f` (original example contributed by
 ZiyangYE, using the older Gowin V1.9.8.05-generated DDR3 IP).
 
+## [2026-12-29] - Documentation restructure
+
+### Changed
+
+- Moved detailed technical/verification notes from `README.md` into
+  `Development notes.md`; README kept as a concise usage/pin reference and
+  links to both `Development notes.md` and `CHANGELOG.md`.
+
 ## [2026-12-29] - Gowin V1.9.12.04 refresh, warning fixes, prebuilt bitstream
 
 ### Added

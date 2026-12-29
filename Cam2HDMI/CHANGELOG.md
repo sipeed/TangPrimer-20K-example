@@ -25,6 +25,14 @@ The upstream baseline of this directory is repository commit
   existed (`OV5640_HDMI720P_process_config.json` and
   `project_process_config.json`).
 
+## [2026-12-29] - Documentation restructure
+
+### Changed
+
+- Moved detailed technical/verification notes from `README.md` into
+  `Development notes.md`; README kept as a concise usage/pin reference and
+  links to both `Development notes.md` and `CHANGELOG.md`.
+
 ## [2026-12-29] - Preserve legacy 60fps prebuilt bitstream
 
 ### Added

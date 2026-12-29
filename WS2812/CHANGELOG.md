@@ -14,6 +14,14 @@ tracked raw `WS2812/WS2812.fs` (4,619,266 bytes, SHA-256
 GOWIN Version `V1.9.8.09 Education`, CheckSum/UserCode `0xC232`, and Created
 Time `Tue Feb 28 21:15:58 2023`. There was no WS2812 README/CHANGELOG.
 
+## [2026-12-29] - Documentation restructure
+
+### Changed
+
+- Moved detailed technical/verification notes from `README.md` into
+  `Development notes.md`; README kept as a concise usage/pin reference and
+  links to both `Development notes.md` and `CHANGELOG.md`.
+
 ## [2026-12-29] - Smooth HSV hue rotation, deterministic WS2812 timing, V1.9.12.04 refresh
 
 ### Added

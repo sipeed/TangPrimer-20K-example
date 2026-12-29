@@ -65,8 +65,10 @@ detection, two-stage LFSR fill/check and UART result output at 115200 8N1
 (`uart_txp` on `M11`). The vendor IP and source were refreshed with **Gowin
 EDA V1.9.12.04 (89079)**; the prebuilt bitstream is
 [`ddr3_ref_design.fs.xz`](./DDR-test/LicheeTang20K_DDR_Test/ddr3_ref_design.fs.xz).
-See [DDR-test/README.md](./DDR-test/README.md) for build steps, expected UART
-output and pin constraints.
+See [DDR-test/README.md](./DDR-test/README.md) for usage, expected UART
+output and pin constraints, and
+[Development notes.md](./DDR-test/Development%20notes.md) /
+[CHANGELOG.md](./DDR-test/CHANGELOG.md) for technical and change history.
 
 ### SPI_lcd
 
@@ -97,27 +99,35 @@ buffer, OV5640 SCCB initialization and a Gowin DVI_TX/TMDS transmitter.
 Refreshed with **Gowin EDA V1.9.12.04 (89079)**; the OV5640 is configured for
 1280x720 30 fps capture with 1x pad drive for DVP signal integrity and lower
 sensor heating while the frame buffer drives 60 Hz HDMI. See
-[README.md](./Cam2HDMI/README.md), [CHANGELOG.md](./Cam2HDMI/CHANGELOG.md)
-and the recommended prebuilt
+[README.md](./Cam2HDMI/README.md),
+[Development notes.md](./Cam2HDMI/Development%20notes.md),
+[CHANGELOG.md](./Cam2HDMI/CHANGELOG.md) and the recommended prebuilt
 [`OV5640_HDMI720P.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P.fs.xz);
 the original 60 fps/4x-drive prebuilt is preserved separately as
 [`OV5640_HDMI720P_60fps_legacy.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P_60fps_legacy.fs.xz)
 for comparison/rollback (clean image but higher sensor heat).
 
-### Cam2lcd
+### [Cam2lcd](./Cam2lcd/README.md)
 
 There are 4 projects, their name rules are as followings:
 
-| Folder name        | Camera | Screen resolution | Frame storge mode |
-| ------------------ | ------ | ----------------- | ----------------- |
-| OV5640_LCD480_DDR3 | OV5640 | 480x272           | DDR3              |
-| OV5640_LCD800_DDR3 | OV5640 | 800x480           | DDR3              |
-| OV5640_LCD480_FIFO | OV5640 | 480x272           | FIFO              |
-| OV5640_LCD800_FIFO | OV5640 | 800x480           | FIFO              |
+| Folder name        | Camera | Screen resolution | Frame storage | Recommended prebuilt |
+| ------------------ | ------ | ----------------- | ------------- | -------------------- |
+| OV5640_LCD480_DDR3 | OV5640 | 480x272           | DDR3          | [`OV5640_LCD480_DDR3.fs.xz`](./Cam2lcd/OV5640_LCD480_DDR3/OV5640_LCD480_DDR3.fs.xz) |
+| OV5640_LCD800_DDR3 | OV5640 | 800x480           | DDR3          | [`OV5640_LCD800_DDR3.fs.xz`](./Cam2lcd/OV5640_LCD800_DDR3/OV5640_LCD800_DDR3.fs.xz) |
+| OV5640_LCD480_FIFO | OV5640 | 480x272           | FIFO          | [`ov5640_480272.fs.xz`](./Cam2lcd/OV5640_LCD480_FIFO/ov5640_480272.fs.xz) |
+| OV5640_LCD800_FIFO | OV5640 | 800x480           | FIFO          | [`ov5640_800480.fs.xz`](./Cam2lcd/OV5640_LCD800_FIFO/ov5640_800480.fs.xz) |
 
-These are only for testing, and if you want better results, you need program on yourself.
-
-After burning the .fs bitstream into fpga, press `S0` button to reset fpga chip to get right display.
+Refreshed with **Gowin EDA V1.9.12.04 (89079)**: DDR3_Deprecated 4.1 at
+400 MHz, direct async FIFO, corrected 800x480 DDR3 display timing, 30 fps
+default OV5640 capture (`CAMERA_60FPS=1` top parameter restores 60 fps) and
+1x OV5640 drive. Prebuilt `.fs.xz` archives can be decompressed with `xz -d`
+and loaded to SRAM; press `S0` (`rst_n`, `T10`) to reset if needed. The
+original V1.9.8.01 baseline prebuilts are preserved separately as
+`*_legacy.fs.xz` for comparison/rollback only. See
+[Cam2lcd/README.md](./Cam2lcd/README.md),
+[Development notes.md](./Cam2lcd/Development%20notes.md) and
+[CHANGELOG.md](./Cam2lcd/CHANGELOG.md) for details.
 
 ![cam2lcd](./.assets/cam2lcd.jpg)
 
@@ -135,6 +145,7 @@ Smooth HSV hue-rotating gradient for the onboard WS2812 LED, with fixed-point
 HSV->RGB (hue 0..359, S=200, V=30, 10 fps) and deterministic WS2812 timing on
 27 MHz (`clk` H11, `WS2812` T9). Refreshed with **Gowin EDA V1.9.12.04
 (89079)**; see [README.md](./WS2812/README.md),
+[Development notes.md](./WS2812/Development%20notes.md),
 [CHANGELOG.md](./WS2812/CHANGELOG.md) and the prebuilt
 [`WS2812.fs.xz`](./WS2812/WS2812.fs.xz).
 
