@@ -59,10 +59,9 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
   required by each demo.
 - **Toolchain**: the refreshed demos are built and verified with pinned
   **Gowin EDA V1.9.12.04 (89079)**. Upstream baseline demos (`Micarray`,
-  `PT8211`, `USB`, `SPI_lcd`, `Lite-bottom_test_project`,
-  `Ethernet/verilog_UDP`, `rocket`) keep their original project files and
-  preserved prebuilt bitstreams; they are clearly marked as upstream
-  baseline and were not rebuilt with V1.9.12.04.
+  `PT8211`, `USB`, `SPI_lcd`, `Lite-bottom_test_project`, `rocket`) keep
+  their original project files and preserved prebuilt bitstreams; they are
+  clearly marked as upstream baseline and were not rebuilt with V1.9.12.04.
 - **Prebuilt bitstreams**: all tracked prebuilt bitstreams use `.fs.xz`
   compression (raw `.fs` files are not tracked). Decompress with
   `xz -dc <name>.fs.xz > <name>.fs` and load the resulting `.fs` to
@@ -73,6 +72,7 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
   [DDR-test](./DDR-test/README.md), [WS2812](./WS2812/README.md),
   [Cam2HDMI](./Cam2HDMI/README.md), [Cam2lcd](./Cam2lcd/README.md),
   [RGB_lcd](./RGB_lcd/README.md), [HDMI](./HDMI/README.md),
+  [Ethernet/verilog_UDP](./Ethernet/verilog_UDP/README.md),
   [Ethernet/rv32_tcp](./Ethernet/rv32_tcp/README.md),
   [UART](./UART/README.md) and [LiteX](./Litex/README.md). Each has a
   `README.md`, `Development notes.md` and `CHANGELOG.md` with build and
@@ -295,14 +295,20 @@ sine wave (`pt8211.gprj`, top `top`). Preserved upstream prebuilt:
 
 ### Ethernet
 
-- [verilog_UDP](./Ethernet/verilog_UDP/udp_18k/udp_18k.gprj) — original
-  UDP/ARP demo from [LAKKA](https://github.com/ZiyangYE)
-  [verilog_UDP](https://github.com/ZiyangYE/verilog_UDP). The FPGA IP/MAC are
-  top-level parameters `IP_ADR` (default `192.168.15.14`) and `MAC_ADR`
-  (default `06:00:AA:BB:0C:DD`) in `src/top.sv`; default behavior is
-  preserved. Prebuilt:
-  [`udp_18k.fs.xz`](./Ethernet/verilog_UDP/udp_18k/udp_18k.fs.xz); usage
-  instructions: [`usage.md`](./Ethernet/verilog_UDP/usage.md).
+- [verilog_UDP](./Ethernet/verilog_UDP/README.md) — UDP/ARP echo demo from
+  [LAKKA](https://github.com/ZiyangYE)
+  [verilog_UDP](https://github.com/ZiyangYE/verilog_UDP), restructured for
+  readability and refreshed with **Gowin EDA V1.9.12.04 (89079)**. The FPGA
+  IP/MAC are top-level parameters `IP_ADR` (default `192.168.15.14`) and
+  `MAC_ADR` (default `06:00:AA:BB:0C:DD`) in `src/top.sv`. Recommended
+  prebuilt [`udp_18k.fs.xz`](./Ethernet/verilog_UDP/udp_18k/udp_18k.fs.xz)
+  (UserCode `0x00007491`) and preserved original
+  [`udp_18k_legacy.fs.xz`](./Ethernet/verilog_UDP/udp_18k/udp_18k_legacy.fs.xz).
+  Host test: [`udp_test.py`](./Ethernet/verilog_UDP/udp_test.py); quick
+  usage: [`usage.md`](./Ethernet/verilog_UDP/usage.md); details:
+  [README.md](./Ethernet/verilog_UDP/README.md),
+  [Development notes.md](./Ethernet/verilog_UDP/Development%20notes.md),
+  [CHANGELOG.md](./Ethernet/verilog_UDP/CHANGELOG.md).
 - [rv32_tcp](./Ethernet/rv32_tcp/README.md) — new bare-metal RV32 VexRiscv +
   lwIP 2.2.1 + onboard DDR3 Ethernet demo with DHCP + AutoIP (`169.254.x.x`)
   fallback, ICMP ping, TCP echo (port 7), HTTP status page (port 80) and UDP

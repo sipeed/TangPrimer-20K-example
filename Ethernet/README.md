@@ -11,13 +11,20 @@ This directory contains two Ethernet projects for the Tang Primer 20K
   12345). See [rv32_tcp/README.md](./rv32_tcp/README.md),
   [rv32_tcp/Development notes.md](./rv32_tcp/Development%20notes.md) and
   [rv32_tcp/CHANGELOG.md](./rv32_tcp/CHANGELOG.md).
-- [`verilog_UDP/udp_18k/`](./verilog_UDP/udp_18k/udp_18k.gprj) — original
-  UDP/ARP demo by LAKKA/JA_P_S, preserved below. The FPGA IP and MAC are
-  now top-level parameters in `udp_18k/src/top.sv`: `IP_ADR` (default
-  `192.168.15.14`) and `MAC_ADR` (default `06:00:AA:BB:0C:DD`); default
-  behavior is unchanged; the original prebuilt content is preserved as
-  `udp_18k.fs.xz` (`xz -dc` round-trip identical; raw `.fs` files are not
-  tracked).
+- [`verilog_UDP/udp_18k/`](./verilog_UDP/udp_18k/udp_18k.gprj) — UDP/ARP
+  echo demo by LAKKA/JA_P_S, restructured for readability and refreshed with
+  **Gowin EDA V1.9.12.04 (89079)**. The FPGA IP and MAC are top-level
+  parameters in `udp_18k/src/top.sv`: `IP_ADR` (default `192.168.15.14`)
+  and `MAC_ADR` (default `06:00:AA:BB:0C:DD`). Recommended prebuilt:
+  [`udp_18k.fs.xz`](./verilog_UDP/udp_18k/udp_18k.fs.xz) (V1.9.12.04,
+  UserCode `0x00007491`); preserved original:
+  [`udp_18k_legacy.fs.xz`](./verilog_UDP/udp_18k/udp_18k_legacy.fs.xz).
+  Host test [`udp_test.py`](./verilog_UDP/udp_test.py), quick start
+  [`verilog_UDP/usage.md`](./verilog_UDP/usage.md), full docs
+  [`verilog_UDP/README.md`](./verilog_UDP/README.md),
+  [`verilog_UDP/Development notes.md`](./verilog_UDP/Development%20notes.md)
+  and [`verilog_UDP/CHANGELOG.md`](./verilog_UDP/CHANGELOG.md). The original
+  multilingual implementation notes are retained below.
 
 ---
 

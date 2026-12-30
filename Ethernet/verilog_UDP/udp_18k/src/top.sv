@@ -1,3 +1,14 @@
+//----------------------------------------------------------------------
+// udp_18k top level
+//   - 27 MHz board clock feeds pll_6m (6 MHz clkout unused, 1 MHz clkoutd
+//     used as the SMI/MDC clock for the RTL8201F PHY).
+//   - The udp core handles ARP + IPv4/UDP reception/transmission on the
+//     RMII 50 MHz clock from the PHY.
+//   - Application behavior: every received UDP datagram is echoed back to
+//     the sender IP at (source port + 1) with the same payload.
+//   - IP_ADR/MAC_ADR are top-level parameters; defaults are
+//     192.168.15.14 / 06:00:AA:BB:0C:DD.
+//----------------------------------------------------------------------
 `include "rmii.svh"
 
 module top #(
@@ -13,6 +24,7 @@ module top #(
     output[5:0] led
 );
 
+// One-hot LED chaser: rotate every 2^24 clocks (~0.62 s at 27 MHz).
 logic[5:0] rled;
 logic[23:0] ckdiv;
 assign led = rled;
@@ -30,7 +42,7 @@ end
 
 logic clk1m;
 logic clk6m;
-PLL_6M PLL6m(
+pll_6m pll_6m_inst(
     .clkout(clk6m),
     .clkoutd(clk1m),
     .clkin(clk)
@@ -94,11 +106,13 @@ end
 
 byte tx_state;
 
-//4 packs of rx head each frame
-//0: src_ip
-//1: dst_ip
-//2: src_port+dst_port
-//3: idf+udp_len
+// RX header is four 32-bit words per frame (pushed by udp.sv):
+//   0: src_ip
+//   1: dst_ip
+//   2: {src_port, dst_port}
+//   3: {ip_id, udp_len-8}
+// The FSM consumes the header, builds the reply request to src_ip and
+// source_port+1, then streams the RX payload back with UDP TX.
 
 
 always_ff@(posedge clk50m or negedge ready)begin

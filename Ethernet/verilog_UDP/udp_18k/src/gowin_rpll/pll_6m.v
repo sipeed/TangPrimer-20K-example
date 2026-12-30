@@ -1,12 +1,14 @@
-//Copyright (C)2014-2022 Gowin Semiconductor Corporation.
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
 //All rights reserved.
 //File Title: IP file
-//GOWIN Version: V1.9.8.07
+//Tool Version: V1.9.12.04
+//IP Version: 1.0
 //Part Number: GW2A-LV18PG256C8/I7
 //Device: GW2A-18C
-//Created Time: Wed May 31 02:03:41 2023
+//Device Version: C
+//Created Time: Wed Dec 30 21:05:07 2026
 
-module PLL_6M (clkout, clkoutd, clkin);
+module pll_6m (clkout, clkoutd, clkin);
 
 output clkout;
 output clkoutd;
@@ -60,4 +62,4 @@ defparam rpll_inst.CLKOUTD_SRC = "CLKOUT";
 defparam rpll_inst.CLKOUTD3_SRC = "CLKOUT";
 defparam rpll_inst.DEVICE = "GW2A-18C";
 
-endmodule //PLL_6M
+endmodule //pll_6m

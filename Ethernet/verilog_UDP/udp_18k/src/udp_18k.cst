@@ -1,0 +1,51 @@
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
+//All rights reserved.
+//File Title: Physical Constraints file
+//Tool Version: V1.9.12.04 (89079)
+//Part Number: GW2A-LV18PG256C8/I7
+//Device: GW2A-18C
+//Created Time: 2026-12-30
+
+// 27 MHz board oscillator on H11 (bank 0, 2.5 V)
+IO_LOC "clk" H11;
+IO_PORT "clk" IO_TYPE=LVCMOS25 PULL_MODE=NONE BANK_VCCIO=2.5;
+
+// Reset button S0 on T10, bank 3 at 3.3 V (dual-purpose SI/D2 via SSPI=true)
+IO_LOC "rst" T10;
+IO_PORT "rst" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+
+// Dock orange LEDs (active-low): LED0..3 bank 0/1 2.5 V, LED4..5 dedicated READY/DONE pins 3.3 V
+IO_LOC "led[5]" L16;
+IO_PORT "led[5]" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "led[4]" L14;
+IO_PORT "led[4]" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "led[3]" N14;
+IO_PORT "led[3]" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "led[2]" N16;
+IO_PORT "led[2]" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "led[1]" A13;
+IO_PORT "led[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "led[0]" C13;
+IO_PORT "led[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+
+// Dock RTL8201F RMII / SMI / PHY reset pins
+IO_LOC "phyrst" F10;
+IO_PORT "phyrst" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "netrmii_clk50m" A9;
+IO_PORT "netrmii_clk50m" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "netrmii_rxd[0]" F15;
+IO_PORT "netrmii_rxd[0]" IO_TYPE=LVCMOS25 PULL_MODE=NONE BANK_VCCIO=2.5;
+IO_LOC "netrmii_rxd[1]" C9;
+IO_PORT "netrmii_rxd[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "netrmii_rx_crs" M6;
+IO_PORT "netrmii_rx_crs" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "netrmii_txd[0]" D16;
+IO_PORT "netrmii_txd[0]" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "netrmii_txd[1]" E14;
+IO_PORT "netrmii_txd[1]" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "netrmii_txen" E16;
+IO_PORT "netrmii_txen" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "netrmii_mdc" F14;
+IO_PORT "netrmii_mdc" IO_TYPE=LVCMOS25 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=2.5;
+IO_LOC "netrmii_mdio" F16;
+IO_PORT "netrmii_mdio" IO_TYPE=LVCMOS25 PULL_MODE=UP DRIVE=8 OPEN_DRAIN=ON BANK_VCCIO=2.5;

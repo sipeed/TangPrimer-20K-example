@@ -1,7 +1,7 @@
 [General]
 ipc_version=4
-file=PLL_6M
-module=PLL_6M
+file=pll_6m
+module=pll_6m
 target_device=gw2a18c-011
 type=clock_rpll
 version=1.0
