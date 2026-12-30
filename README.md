@@ -196,6 +196,16 @@ Demo of onboard USB3317 Hi-Speed USB serial pool based on LUNA.
 ### UART
 
 A demo of UART, set baudrate and open the onboard COM port to see the message.
+It sends `\r\n你好  GOWIN\r\n` (UTF-8) at 115200 8N1 about once per second and
+echoes received bytes back to the host.
+
+- Demo documentation: [UART/README.md](./UART/README.md)
+- Development notes: [UART/Development notes.md](./UART/Development%20notes.md)
+- Changelog: [UART/CHANGELOG.md](./UART/CHANGELOG.md)
+- Recommended prebuilt: [`uart_Hello.fs.xz`](./UART/UART_HELLO/uart_Hello.fs.xz)
+  (Gowin EDA V1.9.12.04 (89079), UserCode `0x0000B073`)
+- Legacy prebuilt preserved: [`uart_Hello_legacy.fs.xz`](./UART/UART_HELLO/uart_Hello_legacy.fs.xz)
+  (original V1.9.12.01 build, UserCode `0x0000903C`)
 
 ![hello_gowin](./.assets/hello_gowin.png)
 

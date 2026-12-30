@@ -75,7 +75,7 @@
  "SEU_HANDLER" : false,
  "SEU_HANDLER_CHECKSUM" : false,
  "SEU_HANDLER_MODE" : "auto",
- "SSPI" : false,
+ "SSPI" : true,
  "STOP_SEU_HANDLER" : false,
  "SerDes_retiming" : false,
  "Show_All_Warnings" : false,
