@@ -6,7 +6,7 @@
 
 -mod_name Gowin_rPLL
 -file_name gowin_rpll
--path D:/develop/mygit/TANG_Primer_20K/fpga_demo/tang_p20_audio/tang_p20_audio/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

@@ -8,7 +8,7 @@ Python 3 standard library is used; ICMP uses the host operating system's
 `ping` executable.
 
 Example:
-    python3 host_test.py 192.168.123.134 --bind-ip 192.168.123.103
+    python3 host_test.py <board-ip> --bind-ip <host-ip>
 
 Exits 0 only when every selected test passes.
 """
@@ -380,7 +380,7 @@ def main():
     parser.add_argument(
         "--bind-dev",
         default="",
-        help="host network interface to bind, e.g. enp100s0 (Linux/macOS)",
+        help="host network interface to bind, e.g. eth0 (Linux/macOS)",
     )
     parser.add_argument("--ping-count", type=int, default=4, help="ICMP echo count (default 4)")
     parser.add_argument("--timeout", type=float, default=3.0, help="per-test timeout seconds (default 3)")

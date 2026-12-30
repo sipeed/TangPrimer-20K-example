@@ -10,7 +10,8 @@ The upstream baseline of this repository directory is commit
 `e469df4c0c9c41824f405a8515decf24ef1e8e6f`. At baseline:
 - `Ethernet/` contained only the original `verilog_UDP/udp_18k` example
   (SystemVerilog UDP/ARP demo by LAKKA/JA_P_S) with a tracked raw
-  `udp_18k.fs` prebuilt and a multilingual `Ethernet/README.md`.
+  `udp_18k.fs` (now preserved as `udp_18k.fs.xz`) prebuilt and a
+  multilingual `Ethernet/README.md`.
 - There was no RV32/lwIP project (`Ethernet/rv32_tcp/` did not exist).
 
 ## [2026-12-30] - Add repeatable host test script and usage examples
@@ -34,9 +35,9 @@ The upstream baseline of this repository directory is commit
 ### Verified
 
 - `python3 -m py_compile host_test.py` PASS.
-- Hardware run against the programmed `rv32_tcp` bitstream over wired
-  `enp100s0` (`python3 host_test.py 192.168.123.134 --bind-ip
-  192.168.123.103 --bind-dev enp100s0 --show-http`,
+- Hardware run against the programmed `rv32_tcp` bitstream over a wired
+  dual-homed Linux host (`host_test.py <board-ip> --bind-ip <host-ip>
+  --bind-dev <iface> --show-http`,
   `logs/ethernet_rv32_tcp_host_test_script_20261230_185602.log`): all 8
   checks PASS (ping 4/4 0% loss, HTTP 200 296 B, TCP echo 14/1024/1000 B
   match, UDP echo 13/1000 B match, 100x1000 B UDP burst 0 fails).
@@ -114,7 +115,7 @@ The upstream baseline of this repository directory is commit
   `06:00:AA:BB:0C:DD`) passed to `udp #(...)`. Default behavior preserved;
   rebuild with pinned Gowin EDA V1.9.12.04 PASS
   (`logs/ethernet_param_build_20261230.log`). Original raw tracked
-  `udp_18k.fs` left untouched.
+  `udp_18k.fs` left untouched (now preserved as `udp_18k.fs.xz`).
 - `Ethernet/README.md`: added directory overview linking the new
   `rv32_tcp` demo and documenting the original project parameterization;
   preserved the original multilingual UDP/ARP documentation.
@@ -162,8 +163,8 @@ The upstream baseline of this repository directory is commit
 - Hardware SRAM Program only (no Flash/SD): final lint-patch bitstream
   loaded at FT2CH location 13041, UserCode `0x0000C874`, Status
   `0x00006020` (`logs/rv32_tcp_warnfix_program_20261230.log`); UART
-  `logs/rv32_tcp_warnfix_uart_20261230.txt` shows DDR3/PLL OK, DHCP
-  `192.168.123.134/24 gw 192.168.123.1 mode=DHCP`.
+  `logs/rv32_tcp_warnfix_uart_20261230.txt` shows DDR3/PLL OK and a DHCP
+  lease with `mode=DHCP`.
 - Host tests over the wired host interface
   (`logs/ethernet_rv32_tcp_host_test_warnfix_20261230.log`): ICMP ping
   4/4 0% loss (~0.4 ms), HTTP 200 OK status page 291 bytes, TCP echo

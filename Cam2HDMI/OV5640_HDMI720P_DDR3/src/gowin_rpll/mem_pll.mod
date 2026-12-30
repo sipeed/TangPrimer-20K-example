@@ -7,7 +7,7 @@
 
 -mod_name mem_pll
 -file_name mem_pll
--path F:/Project/TangPrimer-20K-example/Cam2HDMI/OV5640_HDMI720P_DDR3/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

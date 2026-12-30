@@ -152,8 +152,8 @@ functional behavior was verified on hardware:
   location `13041`, target `GW2A-18C (0x0000081B)`, rc=0, User Code
   `0x0000B073`, Status Code `0x00006020`.
 - UART capture at 115200 8N1 through the FT2232H by-path serial port
-  (`/dev/serial/by-path/pci-0000:00:14.0-usb-0:5.2:1.1-port0`, resolved to
-  `/dev/ttyUSB4` at capture time; tty numbers are not hardcoded):
+  (resolved dynamically via `/dev/serial/by-path`; tty numbers are not
+  hardcoded):
   - Periodic banner capture `logs/uart_final_uart_20261230.txt`: 4
     occurrences of the 17-byte `\r\n你好  GOWIN\r\n` sequence, chunks at
     ~0.291, 1.296, 2.288, 3.298 s (about 1.0 s spacing), SHA-256

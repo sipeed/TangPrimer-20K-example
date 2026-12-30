@@ -4,7 +4,7 @@ This runs a `rv32ic` rocket core with a UART peripheral attached. This example s
 
 ## Quick start/Test your UART
 
-You can use the `openrigil-uart-wrapper-reset.fs` in this directory to test your UART functionality. See the `Program` section below.
+You can use the `openrigil-uart-wrapper-reset.fs.xz` prebuilt in this directory (decompress with `xz -dc`) to test your UART functionality. See the `Program` section below.
 
 You need a lite dock (I only have that, you can wire `nreset` to other button) and a core board. You also need a device to see the UART output (e.g. logic analyzer)
 
@@ -100,7 +100,8 @@ The following command programs to the SRAM. You should use the git version of `o
 
 ```
 # Program to SRAM
-openFPGALoader -b tangprimer20k /path/to/openrigil-uart-wrapper-reset.fs
+xz -dc openrigil-uart-wrapper-reset.fs.xz > /tmp/openrigil-uart-wrapper-reset.fs
+openFPGALoader -b tangprimer20k /tmp/openrigil-uart-wrapper-reset.fs
 ```
 
 After programming, you need to press the `T10` button to reset the whole system, then you will see many `A` in the UART output.

@@ -26,8 +26,9 @@ CPU/firmware integration and Linux/Windows/macOS build environments, and
     unchanged.
   - Rebuilt with pinned Gowin EDA V1.9.12.04 (89079):
     `logs/ethernet_param_build_20261230.log`, PASS (0 errors, 0 warnings,
-    0 timing violations). `udp_18k.fs` remains the original tracked
-    baseline artifact.
+    0 timing violations). `udp_18k.fs.xz` preserves the original
+    prebuilt content byte-for-byte (raw `.fs` converted during repository
+    cleanup).
 - New project directory `Ethernet/rv32_tcp/` was created from scratch and
   is independent of the old project.
 
@@ -352,7 +353,7 @@ Only SRAM programming was used; no Flash/SD writes.
   - `DDR calib=1 pll_lock=1`, `boot init ms=21`.
   - `servers: tcp-echo:7 http:80 udp-echo:12345`.
   - `LINK down` then `LINK up, starting DHCP (AutoIP fallback 169.254/16)`.
-  - `IP ip=192.168.123.134 mask=255.255.255.0 gw=192.168.123.1 mode=DHCP`.
+  - `IP ip=<board-ip> mask=255.255.255.0 gw=<gateway> mode=DHCP`.
 - Host network tests over the wired host interface
   (`logs/ethernet_rv32_tcp_host_test_warnfix_20261230.log`):
   - ARP resolves board MAC `06:00:aa:bb:0c:dd`.

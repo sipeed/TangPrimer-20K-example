@@ -162,7 +162,7 @@ NET ip=0.0.0.0 mask=0.0.0.0 gw=0.0.0.0 mode=none
 LINK down
 IP ip=0.0.0.0 mask=0.0.0.0 gw=0.0.0.0 mode=none
 LINK up, starting DHCP (AutoIP fallback 169.254/16)
-IP ip=192.168.123.134 mask=255.255.255.0 gw=192.168.123.1 mode=DHCP
+IP ip=<board-ip> mask=255.255.255.0 gw=<gateway> mode=DHCP
 ```
 
 - Test from a host on the same network (use the `ip=` address assigned by
@@ -173,7 +173,7 @@ IP ip=192.168.123.134 mask=255.255.255.0 gw=192.168.123.1 mode=DHCP
 ```bash
 python3 host_test.py <board-ip> --bind-ip <host-ip> --bind-dev <wired-iface>
 # example on a dual-homed Linux host:
-python3 host_test.py 192.168.123.134 --bind-ip 192.168.123.103 --bind-dev enp100s0
+python3 host_test.py <board-ip> --bind-ip <host-ip> --bind-dev <iface>
 ```
 
   See [Host testing and network setup](#host-testing-and-network-setup)
@@ -223,14 +223,14 @@ python3 host_test.py <board-ip> \
 Expected output (wired test; counters and byte lengths vary per run):
 
 ```text
-board=192.168.123.134 bind_ip=192.168.123.103 bind_dev=enp100s0
+board=<board-ip> bind_ip=<host-ip> bind_dev=<iface>
 [PASS] icmp ping: 4/4 received, 0% loss
 [PASS] HTTP port 80: 200 OK, text/plain, 294 bytes
 [PASS] TCP echo :7 len 14: match
 [PASS] TCP echo :7 len 1024: match
 [PASS] TCP echo :7 len 1000: match
-[PASS] UDP echo :12345 len 13: match from 192.168.123.134:12345
-[PASS] UDP echo :12345 len 1000: match from 192.168.123.134:12345
+[PASS] UDP echo :12345 len 13: match from <board-ip>:12345
+[PASS] UDP echo :12345 len 1000: match from <board-ip>:12345
 [PASS] UDP burst :12345: 100x1000B: fails 0, min/avg/max ms 1.66/1.81/2.04
 
 RESULT: PASS (8 checks)
@@ -251,7 +251,7 @@ Content-Length: 296
 
 rv32_tcp (GW2A-18C VexRiscv + lwIP 2.2.1)
 MAC: 06:00:aa:bb:0c:dd
-IP: 192.168.123.134  mask: 255.255.255.0  gw: 192.168.123.1
+IP: <board-ip>  mask: 255.255.255.0  gw: <gateway>
 mode: DHCP
 uptime_ms: 2833685
 rx_frames: 2759
@@ -271,12 +271,12 @@ Manual one-off checks remain available: `curl http://<board-ip>/`,
 
 | Scenario | Board address | Host address | Notes |
 | --- | --- | --- | --- |
-| DHCP LAN (default) | Lease from LAN DHCP, e.g. `192.168.123.134/24`, gw `192.168.123.1` | An address in the same `/24`, e.g. `192.168.123.103/24` | Check UART for `IP ip=... mask=... gw=... mode=DHCP`; no host network changes needed. |
+| DHCP LAN (default) | Lease from LAN DHCP (address in the LAN `/24`) | An address in the same `/24` | Check UART for `IP ip=... mask=... gw=... mode=DHCP`; no host network changes needed. |
 | Direct link, no DHCP | AutoIP fallback `169.254.x.x/16` after cooperative DHCP/AutoIP tries (`mode=AutoIP(169.254)` on UART) | Temporarily add a `169.254.0.0/16` address (e.g. `169.254.10.2/16`) on the wired interface | Admin/root commands; remove the temporary address afterward. |
 
 Find the host wired address:
 
-- **Linux**: `ip -br addr` (e.g. `enp100s0 192.168.123.103/24`); pass
+- **Linux**: `ip -br addr` (e.g. `<iface> <host-ip>/24`); pass
   `--bind-ip <host-ip> --bind-dev <iface>` when Wi-Fi is also present.
 - **Windows**: `ipconfig`; use `py -3 host_test.py <board-ip> --bind-ip
   <host-ip>` (or run from a Python 3 shell). `--bind-dev` is Linux/macOS
@@ -289,9 +289,9 @@ requires admin/root; restore afterward):
 
 ```bash
 # Linux
-sudo ip addr add 169.254.10.2/16 dev enp100s0
-python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev enp100s0
-sudo ip addr del 169.254.10.2/16 dev enp100s0
+sudo ip addr add 169.254.10.2/16 dev <iface>
+python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev <iface>
+sudo ip addr del 169.254.10.2/16 dev <iface>
 
 # macOS
 sudo ifconfig en0 alias 169.254.10.2 netmask 255.255.0.0

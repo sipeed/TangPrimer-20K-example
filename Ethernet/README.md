@@ -15,7 +15,9 @@ This directory contains two Ethernet projects for the Tang Primer 20K
   UDP/ARP demo by LAKKA/JA_P_S, preserved below. The FPGA IP and MAC are
   now top-level parameters in `udp_18k/src/top.sv`: `IP_ADR` (default
   `192.168.15.14`) and `MAC_ADR` (default `06:00:AA:BB:0C:DD`); default
-  behavior and the original tracked `udp_18k.fs` prebuilt are unchanged.
+  behavior is unchanged; the original prebuilt content is preserved as
+  `udp_18k.fs.xz` (`xz -dc` round-trip identical; raw `.fs` files are not
+  tracked).
 
 ---
 

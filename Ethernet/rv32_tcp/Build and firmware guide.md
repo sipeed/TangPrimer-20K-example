@@ -341,7 +341,7 @@ with `python3 host_test.py --help`; `--skip-ping`, `--skip-http`,
 
 ```bash
 # Linux (from Ethernet/rv32_tcp/)
-python3 host_test.py 192.168.123.134 --bind-ip 192.168.123.103 --bind-dev enp100s0
+python3 host_test.py <board-ip> --bind-ip <host-ip> --bind-dev <iface>
 
 # macOS (from Ethernet/rv32_tcp/)
 python3 host_test.py <board-ip> --bind-ip <host-ip> --bind-dev en0
@@ -365,14 +365,14 @@ py -3 host_test.py <board-ip> --bind-ip <host-ip>
 Expected wired output (counters/lengths vary):
 
 ```text
-board=192.168.123.134 bind_ip=192.168.123.103 bind_dev=enp100s0
+board=<board-ip> bind_ip=<host-ip> bind_dev=<iface>
 [PASS] icmp ping: 4/4 received, 0% loss
 [PASS] HTTP port 80: 200 OK, text/plain, 294 bytes
 [PASS] TCP echo :7 len 14: match
 [PASS] TCP echo :7 len 1024: match
 [PASS] TCP echo :7 len 1000: match
-[PASS] UDP echo :12345 len 13: match from 192.168.123.134:12345
-[PASS] UDP echo :12345 len 1000: match from 192.168.123.134:12345
+[PASS] UDP echo :12345 len 13: match from <board-ip>:12345
+[PASS] UDP echo :12345 len 1000: match from <board-ip>:12345
 [PASS] UDP burst :12345: 100x1000B: fails 0, min/avg/max ms 1.66/1.81/2.04
 
 RESULT: PASS (8 checks)
@@ -390,7 +390,7 @@ Content-Length: 296
 
 rv32_tcp (GW2A-18C VexRiscv + lwIP 2.2.1)
 MAC: 06:00:aa:bb:0c:dd
-IP: 192.168.123.134  mask: 255.255.255.0  gw: 192.168.123.1
+IP: <board-ip>  mask: 255.255.255.0  gw: <gateway>
 mode: DHCP
 uptime_ms: 2833685
 rx_frames: 2759
@@ -409,7 +409,7 @@ body byte count (which varies with decimal counter widths).
 
 | Scenario | Board UART / HTTP status | Host setup |
 | --- | --- | --- |
-| DHCP LAN (normal) | UART `IP ip=<lan-ip> mask=255.255.255.0 gw=<gw> mode=DHCP`; HTTP `mode: DHCP` | Host already has an address in the same subnet, e.g. `192.168.123.103/24` with board `192.168.123.134/24`. No host network changes. Pass `--bind-ip`/`--bind-dev` if dual-homed. |
+| DHCP LAN (normal) | UART `IP ip=<lan-ip> mask=255.255.255.0 gw=<gw> mode=DHCP`; HTTP `mode: DHCP` | Host already has an address in the same subnet, e.g. `<host-ip>/24` with board `<board-ip>/24`. No host network changes. Pass `--bind-ip`/`--bind-dev` if dual-homed. |
 | Direct link, no DHCP server | After DHCP/AutoIP cooperation tries, UART `IP ip=169.254.x.x mask=255.255.0.0 gw=0.0.0.0 mode=AutoIP(169.254)`; HTTP `mode: AutoIP/link-local` | Temporarily add a link-local host address in `169.254.0.0/16` on the wired interface (e.g. `169.254.10.2/16`), test, then remove it. Admin/root required. |
 
 Temporary address examples (substitute the real interface name, board
@@ -417,9 +417,9 @@ address and host address; restore/remove afterward):
 
 ```bash
 # Linux
-sudo ip addr add 169.254.10.2/16 dev enp100s0
-python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev enp100s0
-sudo ip addr del 169.254.10.2/16 dev enp100s0
+sudo ip addr add 169.254.10.2/16 dev <iface>
+python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev <iface>
+sudo ip addr del 169.254.10.2/16 dev <iface>
 
 # macOS
 sudo ifconfig en0 alias 169.254.10.2 netmask 255.255.0.0
