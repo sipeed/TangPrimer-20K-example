@@ -1,6 +1,10 @@
 // Generator : SpinalHDL v1.9.4    git head : 270018552577f3bb8e5339ee2583c9c22d324215
 // Component : VexRiscv
 // Git hash  : 63430af99f84cc1d11d58b556debe1cc3f238c67
+// Local synthesis-lint patch 2026-12-30 (same fix as Ethernet/rv32_tcp; see
+// Litex/Development notes.md): tie off unused optional-plugin ports and remove
+// the simulation-only $display branch so GowinSynthesis emits no
+// EX1998/EX0211/EX3858 warnings. No functional change for this RV32IM core.
 
 `timescale 1ns/1ps
 
@@ -927,7 +931,7 @@ module VexRiscv (
   wire       [31:0]   execute_BranchPlugin_branchAdder;
   wire       [1:0]    CsrPlugin_misa_base;
   wire       [25:0]   CsrPlugin_misa_extensions;
-  reg        [1:0]    CsrPlugin_mtvec_mode;
+  wire       [1:0]    CsrPlugin_mtvec_mode; // tied to 2'b00 below (local lint patch)
   reg        [29:0]   CsrPlugin_mtvec_base;
   reg        [31:0]   CsrPlugin_mepc;
   reg                 CsrPlugin_mstatus_MIE;
@@ -1564,6 +1568,24 @@ module VexRiscv (
       RegFilePlugin_regFile[lastStageRegFileWrite_payload_address] <= lastStageRegFileWrite_payload_data;
     end
   end
+
+  // Local lint patch: optional VexRiscv plugin ports are not driven by the
+  // generated RV32IM+cache configuration. Tie them to their architectural
+  // defaults (all disabled / absent) instead of leaving them floating (Z/X).
+  assign IBusCachedPlugin_cache_io_cpu_fetch_isRemoved = 1'b0;
+  assign IBusCachedPlugin_mmuBus_rsp_bypassTranslation = 1'b0;
+  assign DBusCachedPlugin_mmuBus_rsp_bypassTranslation = 1'b0;
+  assign dBus_rsp_payload_last = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_SW = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_SR = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_SO = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_SI = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_PW = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_PR = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_PO = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_PI = 1'b0;
+  assign dataCache_1_io_cpu_writeBack_fence_FM = 4'b0000;
+  assign CsrPlugin_mtvec_mode = 2'b00;
 
   InstructionCache IBusCachedPlugin_cache (
     .io_flush                              (IBusCachedPlugin_cache_io_flush                           ), //i
@@ -5845,6 +5867,10 @@ module DataCache (
 
   assign stageB_bypassCache = ((stageB_mmuRsp_isIoAccess || stageB_isExternalLsrc) || stageB_isExternalAmo);
   assign io_cpu_writeBack_keepMemRspData = 1'b0;
+  // Local lint patch: outputs for unimplemented LR/SC and pending-write
+  // tracking are unconnected at the top; drive deterministic zeros.
+  assign io_cpu_writeBack_exclusiveOk = 1'b0;
+  assign io_cpu_writesPending = 1'b0;
   assign when_DataCache_l1000 = ((! stageB_request_wr) ? (io_mem_rsp_valid && rspSync) : io_mem_cmd_ready);
   assign when_DataCache_l1009 = (stageB_waysHit || (stageB_request_wr && (! stageB_isAmoCached)));
   assign when_DataCache_l1014 = ((! stageB_request_wr) || io_mem_cmd_ready);
@@ -5988,10 +6014,6 @@ module DataCache (
       `ifndef SYNTHESIS
         `ifdef FORMAL
           assert((! ((io_cpu_writeBack_isValid && (! io_cpu_writeBack_haltIt)) && io_cpu_writeBack_isStuck))); // DataCache.scala:L1084
-        `else
-          if(!(! ((io_cpu_writeBack_isValid && (! io_cpu_writeBack_haltIt)) && io_cpu_writeBack_isStuck))) begin
-            $display("ERROR writeBack stuck by another plugin is not allowed"); // DataCache.scala:L1084
-          end
         `endif
       `endif
       if(stageB_loaderValid) begin

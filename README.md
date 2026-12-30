@@ -22,6 +22,7 @@
     - [Cam2lcd](#cam2lcd)
     - [Micarray](#micarray)
     - [rocket](#rocket)
+    - [LiteX](#litex)
     - [WS2812](#ws2812)
     - [USB](#usb)
     - [UART](#uart)
@@ -178,6 +179,28 @@ There is demo for micarray board.
 ### [rocket](./rocket/README.md)
 
 This runs a `rv32ic` rocket core with a UART peripheral attached. This example system outputs `A` via UART infinitely.
+
+### [LiteX](./Litex/README.md)
+
+Generated LiteX SoC (`sipeed_tang_primer_20k`, LiteX git sha1 `64cf925b3`):
+VexRiscv RV32 CPU at 48 MHz, 128 KiB BootROM with LiteX BIOS, 8 KiB SRAM,
+8 KiB L2 cache, 128 MiB DDR3 (GW2DDRPHY), 115200 8N1 UART on `M11`/`T13`,
+six LEDs and five buttons. Refreshed with **Gowin EDA V1.9.12.04 (89079)**:
+corrected CST IO standards/banks, generated-clock/SDC constraints, a
+Gowin V1.9.12.04 BSRAM write-mode workaround in the 8 KiB SRAM, and
+VexRiscv lint cleanup. The prebuilt boots the BIOS (CRC `f683bc30`), passes
+the 2 MiB DDR3 memtest and reaches the `litex>` console on hardware (SRAM
+Program only).
+
+- Demo documentation: [Litex/README.md](./Litex/README.md)
+- Development notes: [Litex/Development notes.md](./Litex/Development%20notes.md)
+- Changelog: [Litex/CHANGELOG.md](./Litex/CHANGELOG.md)
+- Recommended prebuilt:
+  [`sipeed_tang_primer_20k.fs.xz`](./Litex/sipeed_tang_primer_20k.fs.xz)
+  (Gowin EDA V1.9.12.04 (89079), UserCode `0x0000826C`)
+- Legacy prebuilt preserved:
+  [`sipeed_tang_primer_20k_legacy.fs.xz`](./Litex/sipeed_tang_primer_20k_legacy.fs.xz)
+  (original V1.9.10.02 build, UserCode `0x0000AED5`).
 
 ### [WS2812](./WS2812/README.md)
 

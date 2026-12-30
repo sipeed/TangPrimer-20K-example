@@ -10113,12 +10113,17 @@ assign basesoc_basesoc_dat_r = rom_dat0;
 //------------------------------------------------------------------------------
 // Memory sram: 2048-words x 32-bit
 //------------------------------------------------------------------------------
-// Port 0 | Read: Sync  | Write: Sync | Mode: Write-First | Write-Granularity: 8 
+// Port 0 | Read: Sync  | Write: Sync | Mode: Read-Before-Write | Write-Granularity: 8
+// Local Gowin V1.9.12.04 workaround 2026-12-30: the original LiteX
+// write-first template was inferred as SP WRITE_MODE=2'b01 (write-through),
+// which failed hardware boot; the explicit registered read below infers
+// WRITE_MODE=2'b10 and is safe for this single-port Wishbone SRAM (read
+// data is only consumed on read cycles). See Litex/Development notes.md.
 reg [31:0] sram[0:2047];
 initial begin
 	$readmemh("sipeed_tang_primer_20k_sram.init", sram);
 end
-reg [10:0] sram_adr0;
+reg [31:0] sram_dat_r;
 always @(posedge sys_clk) begin
 	if (basesoc_ram_we[0])
 		sram[basesoc_ram_adr][7:0] <= basesoc_ram_dat_w[7:0];
@@ -10128,9 +10133,11 @@ always @(posedge sys_clk) begin
 		sram[basesoc_ram_adr][23:16] <= basesoc_ram_dat_w[23:16];
 	if (basesoc_ram_we[3])
 		sram[basesoc_ram_adr][31:24] <= basesoc_ram_dat_w[31:24];
-	sram_adr0 <= basesoc_ram_adr;
 end
-assign basesoc_ram_dat_r = sram[sram_adr0];
+always @(posedge sys_clk) begin
+	sram_dat_r <= sram[basesoc_ram_adr];
+end
+assign basesoc_ram_dat_r = sram_dat_r;
 
 
 //------------------------------------------------------------------------------
