@@ -6,7 +6,7 @@
 
 -mod_name video_pll
 -file_name video_pll
--path D:/TangPrimer-20K-example/RGB_lcd/rgb_lcd_4.3inch_colorbar/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

@@ -37,6 +37,13 @@ assign hs = hs_reg;
 assign vs = vs_reg;
 assign de = h_active & v_active;
 
+localparam [11:0] H_START = H_FP[11:0] + H_SYNC[11:0] + H_BP[11:0];
+localparam [11:0] V_START = V_FP[11:0] + V_SYNC[11:0] + V_BP[11:0];
+wire [11:0] active_x_full;
+wire [11:0] active_y_full;
+assign active_x_full = h_cnt - H_START;
+assign active_y_full = v_cnt - V_START;
+
 //列计数
 always@(posedge clk or posedge rst)
 begin
@@ -50,15 +57,15 @@ end
 //显示计数
 always@(posedge clk)
 begin
-	if(h_cnt >= H_FP + H_SYNC + H_BP)//horizontal video active
-		active_x <= h_cnt - (H_FP[11:0] + H_SYNC[11:0] + H_BP[11:0]);
+	if(h_cnt >= H_START)//horizontal video active
+		active_x <= active_x_full[9:0];
 	else
 		active_x <= active_x;
 end
 always@(posedge clk)
 begin	
-	if(v_cnt >= V_FP + V_SYNC + V_BP)//horizontal video active
-		active_y <= v_cnt - (V_FP[11:0] + V_SYNC[11:0] + V_BP[11:0]);
+	if(v_cnt >= V_START)
+		active_y <= active_y_full[9:0];
 	else
 		active_y <= active_y;
 end
@@ -105,7 +112,7 @@ begin
 	if(rst == 1'b1)
 		vs_reg <= 1'd0;
 	else if((v_cnt == V_FP - 1) && (h_cnt == H_FP - 1))//vertical sync begin
-		vs_reg <= HS_POL;
+		vs_reg <= VS_POL;
 	else if((v_cnt == V_FP + V_SYNC - 1) && (h_cnt == H_FP - 1))//vertical sync end
 		vs_reg <= ~vs_reg;  
 	else

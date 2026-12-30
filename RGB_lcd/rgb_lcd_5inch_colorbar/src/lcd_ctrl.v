@@ -73,6 +73,9 @@ module lcd_ctrl
 
  
 localparam	H_AHEAD = 	12'd1;
+localparam [11:0] H_START = H_SYNC + H_BACK;
+localparam [11:0] V_START = V_SYNC + V_BACK;
+localparam [11:0] H_REQUEST_START = H_START - H_AHEAD;
 
 reg [11:0] hcnt; 
 reg [11:0] vcnt;
@@ -125,8 +128,8 @@ assign	lcd_request	=	(hcnt >= H_SYNC + H_BACK - H_AHEAD && hcnt < H_SYNC + H_BAC
 						(vcnt >= V_SYNC + V_BACK && vcnt < V_SYNC + V_BACK + V_DISP) 
 						? 1'b1 : 1'b0;
 //lcd xpos & ypos
-assign	lcd_xpos	= 	lcd_request ? (hcnt - (H_SYNC + H_BACK - H_AHEAD)) : 12'd0;
-assign	lcd_ypos	= 	lcd_request ? (vcnt - (V_SYNC + V_BACK)) : 12'd0;
+assign	lcd_xpos	=	 lcd_request ? (hcnt - H_REQUEST_START) : 12'd0;
+assign	lcd_ypos	=	 lcd_request ? (vcnt - V_START) : 12'd0;
 
 assign lcd_clk = clk ;
 

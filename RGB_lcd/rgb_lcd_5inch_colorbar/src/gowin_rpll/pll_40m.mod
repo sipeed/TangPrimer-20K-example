@@ -6,7 +6,7 @@
 
 -mod_name pll_40m
 -file_name pll_40m
--path D:/TangPrimer-20K-example/RGB_lcd/rgb_lcd_5inch_colorbar/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

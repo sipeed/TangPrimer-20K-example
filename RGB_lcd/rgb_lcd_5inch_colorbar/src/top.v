@@ -14,6 +14,8 @@ module top (
 
 assign lcd_bl = 1'b1 ;
 
+wire clk_out;
+
 pll_40m pll_40m_inst(
     .clkout (clk_out),  //output clkout
     .clkin  (clk)     //input clkin
@@ -45,7 +47,7 @@ lcd_ctrl lcd_ctrl_inst (
 );
 
 lcd_data lcd_data_inst( 
-	.clk(clk),	
+	.clk(clk_out),
 	.rst_n(rst_n),	
 	.lcd_xpos(lcd_xpos),	//lcd horizontal coordinate
 	.lcd_ypos(lcd_ypos),	//lcd vertical coordinate

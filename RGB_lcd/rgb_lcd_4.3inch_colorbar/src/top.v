@@ -32,7 +32,7 @@ video_pll video_pll_m0(
 
 vga_timing vga_timing_m0(
 	.clk  		(lcd_dclk 	),
-	.rst  		(0 			),
+	.rst(1'b0),
 	.active_x 	(lcd_x 		),
 	.active_y 	(lcd_y 		),
 	.hs  		(lcd_hs 	),

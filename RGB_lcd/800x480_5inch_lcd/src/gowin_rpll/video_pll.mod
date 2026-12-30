@@ -6,7 +6,7 @@
 
 -mod_name video_pll
 -file_name video_pll
--path E:/EP4CE6F17C8/module/GOWIN/LCD800/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

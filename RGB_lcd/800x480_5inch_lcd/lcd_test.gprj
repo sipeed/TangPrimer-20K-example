@@ -9,5 +9,6 @@
         <File path="src/top.v" type="file.verilog" enable="1"/>
         <File path="src/vga_timing.v" type="file.verilog" enable="1"/>
         <File path="src/lcd.cst" type="file.cst" enable="1"/>
+        <File path="src/lcd.sdc" type="file.sdc" enable="1"/>
     </FileList>
 </Project>
