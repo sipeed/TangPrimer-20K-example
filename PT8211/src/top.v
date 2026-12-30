@@ -1,6 +1,6 @@
 module top(
     input        clk      ,
-    input        rst_n    , //S1按键
+    input        rst_n    , //reset button (active-low, T10)
     
     //pt8211接口
     output       HP_BCK   , //同clk_1p536m
@@ -13,7 +13,7 @@ module top(
 
 
 wire clk_6m_w;//6MHz,为产生1.5MHz
-wire clk_1p5m_w;//1.536MHz近似时钟
+wire clk_1p5m_w;//1.5MHz = 6MHz / 4
 
 Gowin_rPLL pll_27m_6m (
     .clkout(clk_6m_w), 
@@ -45,7 +45,7 @@ else
 rom_save_sin rom_save_sin_inst(
 .clk(clk_6m_w),
 .rst_n(rst_n),
-.addr(addr_r),
+.addr(addr_r[7:0]),
 .data(q_w)
 );
 

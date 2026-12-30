@@ -2,7 +2,7 @@
 ipc_version=4
 file=gowin_rpll
 module=Gowin_rPLL
-target_device=gw2a18-002
+target_device=gw2a18c-011
 type=clock_rpll
 version=1.0
 

@@ -58,8 +58,8 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
   (`GW2A-LV18PG256C8/I7`, GW2A-18C, PBGA256) with Dock/carrier board as
   required by each demo.
 - **Toolchain**: the refreshed demos are built and verified with pinned
-  **Gowin EDA V1.9.12.04 (89079)**. Upstream baseline demos (`PT8211`,
-  `USB`, `SPI_lcd`, `Lite-bottom_test_project`, `rocket`) keep their
+  **Gowin EDA V1.9.12.04 (89079)**. Upstream baseline demos (`USB`,
+  `SPI_lcd`, `Lite-bottom_test_project`, `rocket`) keep their
   original project files and preserved prebuilt bitstreams; they are
   clearly marked as upstream baseline and were not rebuilt with V1.9.12.04.
 - **Prebuilt bitstreams**: all tracked prebuilt bitstreams use `.fs.xz`
@@ -72,7 +72,7 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
   [DDR-test](./DDR-test/README.md), [WS2812](./WS2812/README.md),
   [Cam2HDMI](./Cam2HDMI/README.md), [Cam2lcd](./Cam2lcd/README.md),
   [RGB_lcd](./RGB_lcd/README.md), [HDMI](./HDMI/README.md),
-  [Micarray](./Micarray/README.md),
+  [Micarray](./Micarray/README.md), [PT8211](./PT8211/README.md),
   [Ethernet/verilog_UDP](./Ethernet/verilog_UDP/README.md),
   [Ethernet/rv32_tcp](./Ethernet/rv32_tcp/README.md),
   [UART](./UART/README.md) and [LiteX](./Litex/README.md). Each has a
@@ -299,9 +299,19 @@ echoes received bytes back to the host.
 ### PT8211 (Stereo Audio)
 
 A demo driving the PT8211-S audio DAC on the Primer 20K Dock with a ROM-based
-sine wave (`pt8211.gprj`, top `top`). Preserved upstream prebuilt:
-[`pt8211.fs.xz`](./PT8211/pt8211.fs.xz) (Gowin V1.9.8.09, UserCode
-`0x000064B0`). **Be careful of the volume — the output can be loud.**
+sine wave (`pt8211.gprj`, top `top`). Refreshed with **Gowin EDA V1.9.12.04
+(89079)**: migrated from legacy `GW2A-18/gw2a18-002` to `GW2A-18C/gw2a18c-011`,
+regenerated rPLL (27->6 MHz) and CLKDIV (/4->1.5 MHz) wrappers, fixed RTL
+width warning, corrected reset pin `T3`->`T10`, aligned CST IO standards/banks
+(H11 bank0 2.5 V, audio/LED bank1 2.5 V, T10 bank3 3.3 V), added SDC for
+27 MHz/6 MHz/1.5 MHz clocks with 0 warnings / 0 timing violations.
+Recommended prebuilt [`pt8211.fs.xz`](./PT8211/pt8211.fs.xz) (UserCode
+`0xA650`); preserved upstream prebuilt
+[`pt8211_legacy.fs.xz`](./PT8211/pt8211_legacy.fs.xz) (V1.9.8.09, UserCode
+`0x000064B0`). See [PT8211/README.md](./PT8211/README.md),
+[Development notes.md](./PT8211/Development%20notes.md) and
+[CHANGELOG.md](./PT8211/CHANGELOG.md). **Be careful of the volume — the
+output can be loud.**
 
 ### Ethernet
 
