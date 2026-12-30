@@ -221,9 +221,10 @@ the chain from `sk9822_ck` (`P9`) / `sk9822_da` (`T9`) with a continuously
 shifting color from the 27 MHz clock. Refreshed with **Gowin EDA V1.9.12.04
 (89079)**: lint/timing fixes, SDC clock constraints (27 MHz `clk` plus
 divided `clk_slow`), board-bank CST alignment, authoritative process
-configuration, and clean build (0 warnings/0 violations). Recommended
-prebuilt [`SK9822.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822.fs.xz) (UserCode
-`0x00001BC3`); preserved upstream prebuilt
+configuration, and clean build (0 warnings/0 violations). Hardware-verified
+(simulation PASS + SRAM Program + user-confirmed SK9822 chain output).
+Recommended prebuilt [`SK9822.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822.fs.xz)
+(UserCode `0x00001BC3`); preserved upstream prebuilt
 [`SK9822_legacy.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822_legacy.fs.xz)
 (V1.9.8.07 Education, UserCode `0x00004A05`). See
 [Micarray/README.md](./Micarray/README.md),

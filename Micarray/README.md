@@ -100,10 +100,9 @@ are in `SK9822_RGB_LED/src/SK9822.sdc`.
 - `SD9822_NUM` (default 12) and `LED_LIGHT` (default brightness 15/31) and
   the initial color can be changed in `SK9822_RGB_LED/src/top.v` and the
   project rebuilt.
-- Hardware verification completed for SRAM configuration program only
-  (FT2CH, GW2A-18C, UserCode `0x00001BC3`, Status `0x00006020`, no
-  Flash/SD writes) plus simulation of the SK9822 frame stream; visual
-  confirmation on a physical SK9822/mic-array chain remains a user bench
-  check (no SK9822 chain was observed on the bench).
+- Hardware verified: SRAM Program succeeded (FT2CH, GW2A-18C, UserCode
+  `0x00001BC3`, Status `0x00006020`, no Flash/SD writes), simulation of the
+  SK9822 frame stream passed, and the user confirmed the physical SK9822
+  LED chain output works correctly with the new bitstream.
 - Documentation (`README.md`, `Development notes.md`, `CHANGELOG.md`) is
   CC-BY-SA-4.0; original RTL and project files retain their upstream terms.

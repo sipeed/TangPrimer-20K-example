@@ -88,6 +88,7 @@ lossless `SK9822.fs.xz` (5,652 bytes, SHA-256 `23ebfcd3...`).
   `.vg` SHA-256 `a15ec90f...`.
 - Hardware SRAM Program only (FT2CH location `13041`, GW2A-18C, rc=0):
   `logs/micarray_program_20261230_213017.log`, UserCode
-  `0x00001BC3`, Status `0x00006020`; no Flash/SD writes. Visual SK9822
-  chain confirmation pending a connected chain (no chain observed on
-  bench).
+  `0x00001BC3`, Status `0x00006020`; no Flash/SD writes. User confirmed
+  the physical SK9822 LED chain output works correctly with the new
+  V1.9.12.04 bitstream (2026-12-30); hardware functional verification
+  complete.

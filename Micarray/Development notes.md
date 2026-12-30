@@ -187,11 +187,11 @@ Toolchain: pinned Gowin EDA **V1.9.12.04 (89079)**
 - Program log: `logs/micarray_program_20261230_213017.log` (SHA-256
   `8b6ee7b5256b7e3c3f0a17c7ce188797631c7ce49ed918df5e3a4ee5eb986506`);
   rc=0, `User Code is: 0x00001BC3`, `Status Code is: 0x00006020`.
-- Physical SK9822 LED-chain visual/electrical confirmation was not
-  possible in this bench session (no SK9822/mic-array chain was observed
-  and no logic analyzer capture was available); functional verification is
-  the RTL simulation above plus the successful SRAM configuration. Benchmark
-  visual confirmation on a connected SK9822 chain remains a user check.
+- User hardware confirmation (2026-12-30): after loading the new
+  V1.9.12.04 SRAM bitstream (`SK9822.fs.xz`, UserCode `0x00001BC3`), the
+  physical SK9822 LED chain output works correctly with no reported issue.
+  Hardware functional verification is therefore complete together with the
+  RTL simulation above.
 
 ## Hygiene notes
 
