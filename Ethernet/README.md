@@ -1,3 +1,24 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+
+# Ethernet examples for Tang Primer 20K
+
+This directory contains two Ethernet projects for the Tang Primer 20K
+(`GW2A-18C` / `GW2A-LV18PG256C8/I7`) and its Dock RTL8201F PHY:
+
+- [`rv32_tcp/`](./rv32_tcp/README.md) — new bare-metal RV32 VexRiscv +
+  lwIP 2.2.1 + DDR3 demo with DHCP, AutoIP (`169.254.x.x`) fallback, ICMP
+  ping, TCP echo (port 7), HTTP status page (port 80) and UDP echo (port
+  12345). See [rv32_tcp/README.md](./rv32_tcp/README.md),
+  [rv32_tcp/Development notes.md](./rv32_tcp/Development%20notes.md) and
+  [rv32_tcp/CHANGELOG.md](./rv32_tcp/CHANGELOG.md).
+- [`verilog_UDP/udp_18k/`](./verilog_UDP/udp_18k/udp_18k.gprj) — original
+  UDP/ARP demo by LAKKA/JA_P_S, preserved below. The FPGA IP and MAC are
+  now top-level parameters in `udp_18k/src/top.sv`: `IP_ADR` (default
+  `192.168.15.14`) and `MAC_ADR` (default `06:00:AA:BB:0C:DD`); default
+  behavior and the original tracked `udp_18k.fs` prebuilt are unchanged.
+
+---
+
 # UDP and ARP Implementation
 
 **Warning:** This code was written by the author while highly intoxicated, therefore it is rather messy, though functional. The author takes no responsibility for any issues within the code.
@@ -14,7 +35,7 @@ The code includes the following functionalities:
 
 The Verilog file for the UDP interface can be found at: `udp_18k/src/udp.sv`
 
-In the top-level file of this project, the IP address of the FPGA is set to `192.168.15.14`.
+In the top-level file `udp_18k/src/top.sv`, the FPGA IP and MAC are top-level parameters `IP_ADR` (default `192.168.15.14`) and `MAC_ADR` (default `06:00:AA:BB:0C:DD`).
 
 This code will send received packets to the source port +1 of the source address.
 
@@ -62,7 +83,7 @@ LAKKA/JA_P_S
 
 UDP 接口的 Verilog 文件可以在这里找到：`udp_18k/src/udp.sv`
 
-在本项目的顶级文件中，FPGA 的 IP 地址设为 `192.168.15.14`。
+在本项目的顶级文件 `udp_18k/src/top.sv` 中，FPGA 的 IP 和 MAC 为顶层参数 `IP_ADR`（默认 `192.168.15.14`）与 `MAC_ADR`（默认 `06:00:AA:BB:0C:DD`）。
 
 这段代码会将接收到的数据包发送到源地址的源端口 +1 的端口。
 
@@ -110,7 +131,7 @@ LAKKA/JA_P_S
 
 UDPインターフェイスのVerilogファイルは、`udp_18k/src/udp.sv`にあります。
 
-このプロジェクトのトップレベルのファイルで、FPGAのIPアドレスは`192.168.15.14`に設定されています。
+このプロジェクトのトップレベルのファイル`udp_18k/src/top.sv`では、FPGAのIPとMACはトップレベルパラメータ`IP_ADR`（デフォルト`192.168.15.14`）と`MAC_ADR`（デフォルト`06:00:AA:BB:0C:DD`）で設定されています。
 
 このコードは、受信したパケットを送信元アドレスの送信元ポート+1のポートに送信します。
 

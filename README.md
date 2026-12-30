@@ -205,9 +205,20 @@ A demo to drive PT8211-S which is the audio DAC on Primer 20K Dock. Be careful o
 
 ### Ethernet
 
-- verilog_UDP
-
-A Ethernet example from [LAKKA](https://github.com/ZiyangYE) [verilog_UDP](https://github.com/ZiyangYE/verilog_UDP)
+- [verilog_UDP](./Ethernet/verilog_UDP/udp_18k/udp_18k.gprj) — original
+  UDP/ARP demo from [LAKKA](https://github.com/ZiyangYE)
+  [verilog_UDP](https://github.com/ZiyangYE/verilog_UDP). The FPGA IP/MAC are
+  top-level parameters `IP_ADR` (default `192.168.15.14`) and `MAC_ADR`
+  (default `06:00:AA:BB:0C:DD`) in `src/top.sv`; default behavior and the
+  original prebuilt are preserved.
+- [rv32_tcp](./Ethernet/rv32_tcp/README.md) — new bare-metal RV32 VexRiscv +
+  lwIP 2.2.1 + onboard DDR3 Ethernet demo with DHCP + AutoIP (`169.254.x.x`)
+  fallback, ICMP ping, TCP echo (port 7), HTTP status page (port 80) and UDP
+  echo (port 12345). Prebuilt
+  [`rv32_tcp.fs.xz`](./Ethernet/rv32_tcp/rv32_tcp.fs.xz) built with Gowin EDA
+  V1.9.12.04. See [Ethernet/README.md](./Ethernet/README.md) for both
+  projects and [rv32_tcp/Development notes.md](./Ethernet/rv32_tcp/Development%20notes.md)
+  for technical/verification details.
 
 ## Tang Primer 20K Dock pin constrain
 
