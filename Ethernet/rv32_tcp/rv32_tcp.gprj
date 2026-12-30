@@ -1,0 +1,20 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2A-18C" pn="GW2A-LV18PG256C8/I7">gw2a18c-011</Device>
+    <FileList>
+        <File path="src/vexriscv/VexRiscv.v" type="file.verilog" enable="1"/>
+        <File path="src/eth/rmii_mac.v" type="file.verilog" enable="1"/>
+        <File path="src/eth/uart_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/ddr3_wb_bridge.v" type="file.verilog" enable="1"/>
+        <File path="src/gowin_rpll/mem_pll.v" type="file.verilog" enable="1"/>
+        <File path="src/ddr3_memory_interface/DDR3MI.v" type="file.verilog" enable="1"/>
+        <File path="src/top.v" type="file.verilog" enable="1"/>
+        <File path="src/rv32_tcp.cst" type="file.cst" enable="1"/>
+        <File path="src/rv32_tcp.sdc" type="file.sdc" enable="1"/>
+        <File path="src/rv32_tcp_rom0.init" type="file.other" enable="1"/>
+        <File path="src/rv32_tcp_rom1.init" type="file.other" enable="1"/>
+    </FileList>
+</Project>
