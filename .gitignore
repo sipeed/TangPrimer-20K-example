@@ -14,6 +14,9 @@
 **/impl/temp/
 **/temp/
 
+# Firmware build output (rv32_tcp freestanding build products)
+**/fw/build/
+
 # Gowin MCP / editor workspace scratch
 **/.gowin_mcp/
 .opencode/
