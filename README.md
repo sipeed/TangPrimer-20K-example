@@ -18,6 +18,7 @@
     - [SPI\_lcd](#spi_lcd)
     - [RGB\_lcd](#rgb_lcd)
     - [Cam2HDMI](#cam2hdmi)
+    - [HDMI](#hdmi)
     - [Cam2lcd](#cam2lcd)
     - [Micarray](#micarray)
     - [rocket](#rocket)
@@ -123,6 +124,22 @@ sensor heating while the frame buffer drives 60 Hz HDMI. See
 the original 60 fps/4x-drive prebuilt is preserved separately as
 [`OV5640_HDMI720P_60fps_legacy.fs.xz`](./Cam2HDMI/OV5640_HDMI720P_DDR3/OV5640_HDMI720P_60fps_legacy.fs.xz)
 for comparison/rollback (clean image but higher sensor heat).
+
+### [HDMI](./HDMI/README.md)
+
+Standalone 1280x720p60 HDMI/TMDS test-pattern demo (no camera or DDR3),
+using the Gowin DVI_TX 3.0 transmitter and a regenerated `TMDS_rPLL`
+(27 MHz -> 371.25 MHz serial clock -> 74.25 MHz pixel clock). Four patterns
+advance every ~4.27 s: color bars, red net grid, gray gradient and single
+green. Refreshed with **Gowin EDA V1.9.12.04 (89079)** with explicit
+generated-clock SDC constraints, fixed IO standards/process config, and
+stale `.vo`/local path cleanup. Recommended prebuilt
+[`dk_video.fs.xz`](./HDMI/dk_video.fs.xz) (UserCode `0x0000DB22`) and
+preserved original
+[`dk_video_legacy.fs.xz`](./HDMI/dk_video_legacy.fs.xz). See
+[HDMI/README.md](./HDMI/README.md),
+[Development notes.md](./HDMI/Development%20notes.md) and
+[CHANGELOG.md](./HDMI/CHANGELOG.md).
 
 ### [Cam2lcd](./Cam2lcd/README.md)
 
