@@ -119,12 +119,18 @@ There are 4 projects, their name rules are as followings:
 | OV5640_LCD800_FIFO | OV5640 | 800x480           | FIFO          | [`ov5640_800480.fs.xz`](./Cam2lcd/OV5640_LCD800_FIFO/ov5640_800480.fs.xz) |
 
 Refreshed with **Gowin EDA V1.9.12.04 (89079)**: DDR3_Deprecated 4.1 at
-400 MHz, direct async FIFO, corrected 800x480 DDR3 display timing, 30 fps
-default OV5640 capture (`CAMERA_60FPS=1` top parameter restores 60 fps) and
-1x OV5640 drive. Prebuilt `.fs.xz` archives can be decompressed with `xz -d`
-and loaded to SRAM; press `S0` (`rst_n`, `T10`) to reset if needed. The
-original V1.9.8.01 baseline prebuilts are preserved separately as
-`*_legacy.fs.xz` for comparison/rollback only. See
+400 MHz, corrected 800x480 DDR3 display timing, and a unified top-level
+`CAMERA_60FPS` mode parameter across all four projects. Default `0` = 30Hz
+bundle (OV5640 30 fps, 1x drive, LCD ~30 Hz); `1` = 60Hz bundle (OV5640
+60 fps, 3x drive, LCD ~60 Hz). Recommended prebuilts use default 30Hz bundle
+(1x drive, lower heat). Switching to `CAMERA_60FPS=1` binds 60 fps + 3x
+drive + 60 Hz LCD; **3x drive can cause significant OV5640 heating/high
+temperature**, so use 30Hz/1x default for thermal safety and monitor
+temperature in 60Hz mode. LEDs are active-low and on/blinking in normal
+state (off = fault/reset). Prebuilt `.fs.xz` archives can be decompressed with
+`xz -d` and loaded to SRAM; press `S0` (`rst_n`, `T10`) to reset if needed. The original V1.9.8.01 baseline
+prebuilts are preserved separately as `*_legacy.fs.xz` for
+comparison/rollback only. See
 [Cam2lcd/README.md](./Cam2lcd/README.md),
 [Development notes.md](./Cam2lcd/Development%20notes.md) and
 [CHANGELOG.md](./Cam2lcd/CHANGELOG.md) for details.

@@ -38,6 +38,254 @@ The upstream baseline of this directory is repository commit
   change had replaced the original index-255 end marker with the `0x302c`
   write, leaving no end marker.
 
+## [2026-12-30] - Unified 30Hz/60Hz top mode parameter, 1x/3x drive and LED semantics
+
+### Added
+
+- Unified top-level mode parameter `CAMERA_60FPS` in all four projects
+  binding OV5640 frame rate, OV5640 output drive and LCD refresh rate:
+  - `0` (default, 30Hz bundle): OV5640 30 fps (`0x3036=0x46`), 1x drive
+    (`0x302c=0x02`), LCD ~30 Hz (`V_TOTAL` 572 for 480 = 29.97 Hz; 1010 for
+    800 = 30.00 Hz).
+  - `1` (60Hz bundle): OV5640 60 fps (`0x3036=0x8C`), 3x drive
+    (`0x302c=0x82`), LCD ~60 Hz (`V_TOTAL` 286 for 480 = 59.94 Hz; 505 for
+    800 = 60.01 Hz). 3x drive may increase sensor heating.
+- Active-low normal-state LED semantics (on/blinking = normal, off =
+  fault/reset/stopped):
+  - DDR3: `state_led[0]=~init_calib_complete`, `state_led[1]=~rst_n`,
+    `state_led[2]=~cam_running[5]` (`cmos_vsync` heartbeat),
+    `state_led[3]=~lcd_running[5]` (`lcd_vs` heartbeat).
+  - FIFO: `sys_run`/`cam_run` heartbeat blink (unchanged counters),
+    `rst_led=~rst_n`.
+- DDR3 SDC `lcd_vs` generated-clock constraint (and async group) for the
+  LCD heartbeat counter: divide 300300 (480) / 1066560 (800) at default
+  30Hz mode.
+
+### Changed
+
+- All four LUT files: index 255 `0x302c` now conditional
+  `(cam_60fps ? 8'h82 : 8'h02)` (30Hz=1x, 60Hz=3x); `0x3036` remains
+  conditional `(cam_60fps ? 8'h8C : 8'h46)`. LUT simulation updated.
+- Both DDR3 `top.v`: added `LCD_V_TOTAL` localparam selecting 286/572 (480)
+  or 505/1010 (800) from `CAMERA_60FPS`; 480 60Hz timing changed from
+  baseline 284 to 286 to unify with FIFO timing.
+- Both FIFO `top.v`: `rst_led` changed from `rst_n` to `~rst_n`
+  (active-low LED on in normal state); FIFO LCD timing was already bound
+  to `CAMERA_60FPS` via `video_timing_data`/`color_bar`.
+- Refreshed all four prebuilt archives (default 30Hz bundle, unified mode):
+  - `OV5640_LCD480_DDR3/OV5640_LCD480_DDR3.fs.xz`: 133,808 bytes, SHA-256
+    `98fa051b56dce5a97bf712c16ee0368cb04de99590c3dc03f4b730a44bf39407`;
+    raw `.fs` SHA-256
+    `4c6d0c9528dc034236cfed0e95caff69d8e0ea56a3d5330c2869e7df3ad973eb`,
+    UserCode/CheckSum `0x0000FE09`/`0xFE09`, Created Wed Dec 30 15:16:58
+    2026.
+  - `OV5640_LCD480_FIFO/ov5640_480272.fs.xz`: 46,548 bytes, SHA-256
+    `118f373754ddb87594bbc61a0f65b5892803509a205c157088c361c3f86e0b52`;
+    raw `.fs` SHA-256
+    `f21d794853b3b2dc3f9b24026c141c836bdf8b6c2fa495dc2b8967816089f18c`,
+    UserCode/CheckSum `0x0000664C`/`0x664C`, Created Wed Dec 30 15:17:15
+    2026.
+  - `OV5640_LCD800_DDR3/OV5640_LCD800_DDR3.fs.xz`: 133,180 bytes, SHA-256
+    `5e5a34c89085ec2ee47c5a3a57f63655badbe6bdcd03ad2f6523cd38e3ea13c2`;
+    raw `.fs` SHA-256
+    `6ca08cf25d0a9d64f59224323359f1485442287c9162547339186451ace797a3`,
+    UserCode/CheckSum `0x0000FB12`/`0xFB12`, Created Wed Dec 30 15:17:37
+    2026.
+  - `OV5640_LCD800_FIFO/ov5640_800480.fs.xz`: 44,364 bytes, SHA-256
+    `add34da2c5414fb63dcbbdb7dbabebbcb61b67cbf6d30da5e7e440367666a8c0`;
+    raw `.fs` SHA-256
+    `9382d2b76db269264ae582078752aca3fd2d110e9fab3634a1bd9297e6c3a2a6`,
+    UserCode/CheckSum `0x000063A4`/`0x63A4`, Created Wed Dec 30 15:17:55
+    2026.
+- DDR3 projects no longer use `state_led[3:2]=2'b11` tie-off; LEDs now
+  show normal active-low status/heartbeat.
+
+### Fixed
+
+- LED semantics corrected for active-low board LEDs: normal state shows
+  steady on (status) or blinking (heartbeats); off indicates fault/reset.
+
+### Verified
+
+- User hardware confirmation 2026-12-30: DDR3-fixed 4.3" bit
+  (UserCode `0x0000D724`) image is good; 4.3" FIFO 30Hz image is good.
+- Simulation:
+  - `logs/cam2lcd_unified_sim_part1_20261230.txt`: all four LUTs PASS with
+    index 209 `0x3036=0x46/0x8C` and index 255 `0x302c=0x02/0x82`.
+  - `logs/cam2lcd_unified_sim_part2_20261230.txt`: `syn_gen` PASS
+    480@60Hz 150150/130560, 480@30Hz 300300/130560, 800@60Hz 533280/384000,
+    800@30Hz 1066560/384000; `color_bar` 800@60Hz PASS; timing PASS.
+- Pinned Gowin EDA V1.9.12.04 builds
+  (`logs/cam2lcd_build_<project>_unified_20261230.log`): all four 0 errors,
+  0 unrouted nets, 0 setup/hold violations.
+  - 480 DDR3: setup +0.418 ns, hold +0.079 ns, removal +2.714 ns, min pulse
+    +1.679 ns; Logic 3579/20736 (2957 LUT, 196 ALU), Reg 2146/16173,
+    BSRAM 16/46; UserCode `0xFE09`.
+  - 480 FIFO: setup +1.286 ns, hold +0.074 ns, removal +0.446 ns, min pulse
+    +1.893 ns; Logic 1085/20736 (1041 LUT, 44 ALU), Reg 285/16173,
+    BSRAM 16/46; UserCode `0x664C`.
+  - 800 DDR3: setup +0.346 ns, hold +0.079 ns, removal +2.714 ns, min pulse
+    +1.679 ns; Logic 3582/20736 (2960 LUT, 196 ALU), Reg 2147/16173,
+    BSRAM 16/46; UserCode `0xFB12`.
+  - 800 FIFO: setup +0.082 ns, hold +0.074 ns, removal +0.327 ns, min pulse
+    +1.893 ns; Logic 1018/20736 (974 LUT, 44 ALU), Reg 264/16173,
+    BSRAM 16/46; UserCode `0x63A4`.
+- Evidence summary `logs/cam2lcd_unified_evidence_20261230.txt`; packaging
+  `logs/package_fs_xz_cam2lcd_unified_20261230.log` (xz round-trip OK).
+- 4.3" DDR3 unified default bit (UserCode `0x0000FE09`) SRAM-loaded
+  2026-12-30 15:18, rc=0, Status `0x00006020`; log
+  `logs/cam2lcd_ddr480_unified_sram_program_20261230_151825.log` (SHA-256
+  `c5cefe3f84d8c3dbe5c8dc400dbc5831cf01d505e95983e4690df30d750caf5a`);
+  5" DDR3 unified default bit (UserCode `0x0000FB12`) SRAM-loaded later
+  (`logs/cam2lcd_ddr800_unified_sram_retry3_program_20261230_152516.log`,
+  SHA-256 `6e978df75397e310e70f775ff1d608606fe824657c61c1547b9b4e34b9bee0bb`).
+  User confirmed both 4.3" and 5" DDR3 unified 30Hz displays and LED
+  behavior are correct. 4.3"/5" FIFO unified prebuilts and 60Hz-mode
+  rebuilds remain to be hardware-tested if desired.
+- README high-temperature warning reviewed: `Cam2lcd/README.md`
+  "Mode switching and heating warning" and top README both explicitly warn
+  that 60Hz mode's 3x OV5640 drive can cause significant sensor heating/high
+  temperature; default 30Hz/1x recommended. Sensitive-path scan of changed
+  text and decompressed `.fs.xz` archives clean.
+
+## [2026-12-30] - DDR3 VFB output alignment and active-low LED fix
+
+### Fixed
+
+- User hardware report on the 4.3" DDR3 bit: horizontal image misalignment
+  and `state_led[2]`/`state_led[3]` continuously on.
+- `top.v` (both `OV5640_LCD480_DDR3` and `OV5640_LCD800_DDR3`):
+  - The baseline `Pout_*_dn` delay was `N=7`/tap `[4]` (4 cycles), matching
+    the old V1.9.8.07 VFB IP. Regenerated VFB 2.4 has 1-cycle output latency
+    (the working Cam2HDMI VFB 2.4 reference uses tap `[1]`), so tap `[4]`
+    shifted `lcd_hs`/`lcd_vs`/`lcd_de` by 3 pixel clocks relative to
+    `O_vout0_den`/`O_vout0_data`. Changed to `N=2` and tap `[1]`.
+  - Changed unused `state_led[3:2]` tie-off from `2'b00` to `2'b11`
+    (board LEDs are active-low; `0` lit LEDs 2 and 3).
+
+### Changed
+
+- Refreshed DDR3 prebuilt archives (replacing the initial V1.9.12.04 DDR3
+  builds):
+  - `OV5640_LCD480_DDR3/OV5640_LCD480_DDR3.fs.xz`: 134,600 bytes, SHA-256
+    `b37a64a3bb2eb3e86136803bb2a9a3126fc7698679a1f31b815e9fd291dba3bd`;
+    raw `.fs` SHA-256
+    `90126196dc75e01bb1dde31d6406fcd334dd79f5b16132a959be382797ef1820`,
+    UserCode/CheckSum `0x0000D724`/`0xD724`, Created Wed Dec 30 15:11:30
+    2026.
+  - `OV5640_LCD800_DDR3/OV5640_LCD800_DDR3.fs.xz`: 134,620 bytes, SHA-256
+    `5182b0a0c4a60294b3f5ff6b30a68baa2c83703b7bebcfba327ca0360bb4dd65`;
+    raw `.fs` SHA-256
+    `fe4a340fcd2c4cc437f2630c5d877179a873539625edc8a42abfa588f0c218a3`,
+    UserCode/CheckSum `0x00002463`/`0x2463`, Created Wed Dec 30 15:11:52
+    2026.
+  - Superseded DDR3 archives: 480 `OV5640_LCD480_DDR3.fs.xz` 134,776 bytes
+    SHA-256 `689820b1...` (raw `0b304649...`, UserCode `0x0000B6BC`); 800
+    `OV5640_LCD800_DDR3.fs.xz` 132,436 bytes SHA-256 `778b405c...` (raw
+    `4b6f259e...`, UserCode `0x0000F690`).
+- FIFO projects were unaffected by this fix.
+
+### Verified
+
+- Pinned Gowin EDA V1.9.12.04 builds
+  (`logs/cam2lcd_build_OV5640_LCD480_DDR3_ddrfix_20261230.log`,
+  `logs/cam2lcd_build_OV5640_LCD800_DDR3_ddrfix_20261230.log`): 0 errors,
+  0 unrouted nets, 0 setup/hold violations.
+  - 480 DDR3: setup +0.568 ns, hold +0.077 ns, recovery +2.850 ns, removal
+    +1.047 ns, min pulse +1.679 ns; Logic 3536/20736 (2926 LUT, 184 ALU),
+    Reg 2134/16173, BSRAM 16/46.
+  - 800 DDR3: setup +0.801 ns, hold +0.077 ns, recovery +2.850 ns, removal
+    +1.047 ns, min pulse +1.679 ns; Logic 3547/20736 (2937 LUT, 184 ALU),
+    Reg 2135/16173, BSRAM 16/46.
+- Evidence summary `logs/cam2lcd_ddrfix_evidence_20261230.txt`; packaging
+  log `logs/package_fs_xz_cam2lcd_ddrfix_20261230.log` (round-trip OK).
+- Fixed 4.3" DDR3 bit (UserCode `0x0000D724`) SRAM-loaded 2026-12-30 15:12
+  (log `logs/cam2lcd_ddr480_fix_sram_program_20261230_151206.log`, SHA-256
+  `a430d569c9afce7003d43989ca4d8ac5acb0ce2c38543d1245f69ac22a514a0d`);
+  user visual confirmation pending. 5" DDR3 pending SRAM verification.
+
+## [2026-12-29] - FIFO projects 30 Hz LCD timing follow-up (no frame buffer)
+
+### Added
+
+- `scripts/cam2lcd/sim_fifo_30hz_tb.v` (workspace): `color_bar` 30/60 Hz
+  timing simulation for 480x272 and 800x480 (frame cycles, active pixels,
+  periodic vsync).
+
+### Changed
+
+- `OV5640_LCD480_FIFO/src/color_bar.v`: `V_FP` 2 -> 288 (`V_TOTAL` 572;
+  9 MHz / (525 x 572) = 29.970 Hz) to match the default 30 fps camera
+  without a frame buffer.
+- `OV5640_LCD800_FIFO/src/color_bar.v`: `V_FP` 1 -> 506 (`V_TOTAL` 1010;
+  32 MHz / (1056 x 1010) = 30.003 Hz).
+- Active timing, sync widths, and porches unchanged; only vertical front
+  porch/frame length grows.
+- `video_timing_data.v`/`top.v` (both FIFO projects): pass `CAMERA_60FPS`
+  as a parameter override; `CAMERA_60FPS = 1` restores the legacy 60 Hz
+  FIFO LCD timing (`V_FP` 2/1, `V_TOTAL` 286/505) with the 60 fps camera LUT.
+- FIFO `lcd.sdc`: `lcd_vs` generated-clock divide 150150 -> 300300 (480)
+  and 533280 -> 1066560 (800); comments updated.
+- Refreshed FIFO prebuilt archives, replacing the earlier V1.9.12.04 60 Hz
+  FIFO builds:
+  - `OV5640_LCD480_FIFO/ov5640_480272.fs.xz`: 45,996 bytes, SHA-256
+    `a3ad4b58ab719dbe63b86d68bdf008d271df901c0bbef09f068ed220035b9e34`;
+    raw `.fs` SHA-256
+    `cd6f976f5282c6f432943372db3f63faac33f5c14f2d6204dd66606dee7f9073`,
+    UserCode/CheckSum `0x0000E10D`/`0xE10D`, Created Tue Dec 29 22:11:34
+    2026.
+  - `OV5640_LCD800_FIFO/ov5640_800480.fs.xz`: 44,400 bytes, SHA-256
+    `2f98e3e1d0d8e08ad1b81ff8c02997b55593dd6675927fb632057178cc9e2753`;
+    raw `.fs` SHA-256
+    `76a2836f7e15e13da59a6980af709669bdc0439671d572eb0b6be520cf3d3895`,
+    UserCode/CheckSum `0x0000B41C`/`0xB41C`, Created Tue Dec 29 22:11:44
+    2026.
+  - Superseded FIFO archives: 480 `ov5640_480272.fs.xz` 45,556 bytes SHA-256
+    `61c6d1333a00ea6c0af678dd5d9bdd5407d876fdd48ace21597b2076b6fe7098`
+    (raw `ebe58320f088a5ca20450e91879d240264be73d7d743c97647ce92d6066e7387`);
+    800 `ov5640_800480.fs.xz` 44,976 bytes SHA-256
+    `14a747ef5a8b7f3baf1ac81d68212b9596df7468493a1275ab18b29e90e6bce7`
+    (raw `4961ec64db225d75c410b3070f7262162b3df5471c113b76514250f79623fca5`).
+- DDR3 projects, vendor IP wrappers, process configs, pins and the four
+  original legacy V1.9.8.01 archives are unchanged.
+
+### Fixed
+
+- `color_bar.v` (both FIFO projects): frame-wrap vsync compare changed from
+  `v_cnt == V_ACTIVE + V_FP + V_SYNC + V_BP` (equals `V_TOTAL`, never
+  reached by 0..`V_TOTAL-1`) to `v_cnt == V_TOTAL - 1`; vsync now repeats
+  every frame.
+
+### Verified
+
+- `logs/cam2lcd_fifo30hz_sim_20261229.txt`: `color_bar` PASS for 480/800
+  in 30 Hz default and 60 Hz override modes (480: 300300/150150 frame
+  cycles, 130560 active pixels; 800: 1066560/533280 cycles, 384000 active);
+  periodic vsync verified; `video_timing_data` parameter map PASS
+  (`CAMERA_60FPS=0`: 288/572 and 506/1010; `=1`: 2/286 and 1/505);
+  existing `syn_gen`/`color_bar` timing simulation rerun PASS.
+- Pinned Gowin EDA V1.9.12.04 (89079) FIFO builds (`logs/cam2lcd_build_OV5640_LCD480_FIFO_fifo30hz_20261229.log`,
+  `logs/cam2lcd_build_OV5640_LCD800_FIFO_fifo30hz_20261229.log`): 0 errors,
+  0 unrouted nets, 0 setup/hold violations.
+  - 480 FIFO: setup +0.018 ns, hold +0.074 ns, recovery +2.628 ns, removal
+    +0.454 ns, min pulse +1.893 ns; Logic 1084/20736 (1040 LUT, 44 ALU),
+    Reg 285/16173, BSRAM 16/46; `cmos_pclk` Fmax 100.371 MHz @100.
+  - 800 FIFO: setup +0.065 ns, hold +0.074 ns, recovery +2.687 ns, removal
+    +0.328 ns, min pulse +1.893 ns; Logic 1017/20736 (973 LUT, 44 ALU),
+    Reg 264/16173, BSRAM 16/46; `cmos_pclk` Fmax 101.315 MHz @100.
+- Evidence summary: `logs/cam2lcd_fifo30hz_evidence_20261229.txt`;
+  packaging log `logs/package_fs_xz_cam2lcd_fifo30hz_20261229.log`
+  (xz round-trip byte-identical).
+- Hardware verification: 2026-12-30 user SRAM-tested the new 4.3" FIFO
+  480x272 30Hz bit (UserCode `0x0000E10D`) and confirmed the display image
+  is good; the original legacy V1.9.8.01 4.3" FIFO bit (UserCode
+  `0x0000ADE7`) was also SRAM-loaded for comparison. LED toggle cadence is
+  half the legacy rate (~0.47Hz vs ~0.94Hz) because frame rates are halved;
+  LED RTL/pins are unchanged and the difference was accepted. No Flash/SD
+  writes. 5" FIFO and DDR3 projects remain pending user SRAM verification.
+  Fallback if a panel rejects ~30Hz: rebuild FIFO with `CAMERA_60FPS = 1`
+  (re-check ~112 MHz PCLK timing) or use the DDR3 project.
+
 ## [2026-12-29] - Gowin V1.9.12.04 refresh, 30 fps default, 800x480 timing fix, prebuilt `.fs.xz`
 
 ### Added
