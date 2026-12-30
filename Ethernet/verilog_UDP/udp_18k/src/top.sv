@@ -1,6 +1,9 @@
 `include "rmii.svh"
 
-module top(
+module top #(
+    parameter logic [31:0] IP_ADR = {8'd192, 8'd168, 8'd15, 8'd14},
+    parameter logic [47:0] MAC_ADR = {8'h06, 8'h00, 8'hAA, 8'hBB, 8'h0C, 8'hDD}
+)(
     input clk,
     input rst,
 
@@ -51,8 +54,8 @@ logic tx_req_rdy;
 logic tx_data_rdy;
 
 udp #(
-    .ip_adr({8'd192,8'd168,8'd15,8'd14}),
-    .mac_adr({8'h06,8'h00,8'hAA,8'hBB,8'h0C,8'hDD}),
+    .ip_adr(IP_ADR),
+    .mac_adr(MAC_ADR),
 
     .arp_refresh_interval(50000000*15), // 15 seconds    
     .arp_max_life_time(50000000*30) // 30 seconds
