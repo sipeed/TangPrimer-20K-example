@@ -6,7 +6,7 @@
 
 -mod_name TMDS_rPLL
 -file_name TMDS_rPLL
--path Y:/0825/Desktop (2)/HDMI720P/project/src/gowin_rpll/
+-path src/gowin_rpll/
 -type PLL
 -rPll true
 -file_type vlg

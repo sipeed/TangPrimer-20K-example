@@ -1,10 +1,11 @@
-//Copyright (C)2014-2021 Gowin Semiconductor Corporation.
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
 //All rights reserved.
 //File Title: IP file
-//GOWIN Version: V1.9.8.01
+//Tool Version: V1.9.12.04
+//IP Version: 1.0
 //Part Number: GW2A-LV18PG256C8/I7
 //Device: GW2A-18C
-//Created Time: Fri Aug 26 18:44:47 2022
+//Created Time: Wed Dec 30 16:46:15 2026
 
 module TMDS_rPLL (clkout, lock, clkin);
 
