@@ -58,9 +58,9 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
   (`GW2A-LV18PG256C8/I7`, GW2A-18C, PBGA256) with Dock/carrier board as
   required by each demo.
 - **Toolchain**: the refreshed demos are built and verified with pinned
-  **Gowin EDA V1.9.12.04 (89079)**. Upstream baseline demos (`Micarray`,
-  `PT8211`, `USB`, `SPI_lcd`, `Lite-bottom_test_project`, `rocket`) keep
-  their original project files and preserved prebuilt bitstreams; they are
+  **Gowin EDA V1.9.12.04 (89079)**. Upstream baseline demos (`PT8211`,
+  `USB`, `SPI_lcd`, `Lite-bottom_test_project`, `rocket`) keep their
+  original project files and preserved prebuilt bitstreams; they are
   clearly marked as upstream baseline and were not rebuilt with V1.9.12.04.
 - **Prebuilt bitstreams**: all tracked prebuilt bitstreams use `.fs.xz`
   compression (raw `.fs` files are not tracked). Decompress with
@@ -72,6 +72,7 @@ Click `Project` in top menu bar and choose `Configuration`, then enable the corr
   [DDR-test](./DDR-test/README.md), [WS2812](./WS2812/README.md),
   [Cam2HDMI](./Cam2HDMI/README.md), [Cam2lcd](./Cam2lcd/README.md),
   [RGB_lcd](./RGB_lcd/README.md), [HDMI](./HDMI/README.md),
+  [Micarray](./Micarray/README.md),
   [Ethernet/verilog_UDP](./Ethernet/verilog_UDP/README.md),
   [Ethernet/rv32_tcp](./Ethernet/rv32_tcp/README.md),
   [UART](./UART/README.md) and [LiteX](./Litex/README.md). Each has a
@@ -216,10 +217,18 @@ comparison/rollback only. See
 ### [Micarray](./Micarray/README.md)
 
 SK9822 RGB LED chain demo (`SK9822_RGB_LED/SK9822.gprj`, top `top`): drives
-the chain from `sk9822_ck` (`P9`) / `sk9822_da` (`T9`) with a rotating color
-pattern from the 27 MHz clock. Preserved upstream prebuilt:
-[`SK9822.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822.fs.xz). See
-[Micarray/README.md](./Micarray/README.md) for details and baseline notes.
+the chain from `sk9822_ck` (`P9`) / `sk9822_da` (`T9`) with a continuously
+shifting color from the 27 MHz clock. Refreshed with **Gowin EDA V1.9.12.04
+(89079)**: lint/timing fixes, SDC clock constraints (27 MHz `clk` plus
+divided `clk_slow`), board-bank CST alignment, authoritative process
+configuration, and clean build (0 warnings/0 violations). Recommended
+prebuilt [`SK9822.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822.fs.xz) (UserCode
+`0x00001BC3`); preserved upstream prebuilt
+[`SK9822_legacy.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822_legacy.fs.xz)
+(V1.9.8.07 Education, UserCode `0x00004A05`). See
+[Micarray/README.md](./Micarray/README.md),
+[Development notes.md](./Micarray/Development%20notes.md) and
+[CHANGELOG.md](./Micarray/CHANGELOG.md).
 
 ### [rocket](./rocket/README.md)
 
