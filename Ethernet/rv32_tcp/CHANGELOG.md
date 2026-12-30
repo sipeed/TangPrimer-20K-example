@@ -13,6 +13,37 @@ The upstream baseline of this repository directory is commit
   `udp_18k.fs` prebuilt and a multilingual `Ethernet/README.md`.
 - There was no RV32/lwIP project (`Ethernet/rv32_tcp/` did not exist).
 
+## [2026-12-30] - Add repeatable host test script and usage examples
+
+### Added
+
+- `Ethernet/rv32_tcp/host_test.py` (MIT SPDX header, Python 3 standard
+  library only): repeatable ICMP ping, HTTP status-page validation, TCP
+  echo (14/1024/1000 B), UDP echo (13/1000 B) and optional 100 x 1000 B
+  UDP burst, with `--bind-ip` source binding and Linux/macOS `--bind-dev`
+  interface binding, plus `--skip-*`, `--allow-loss`, `--show-http` and
+  port/size/timeout options; non-zero exit on failure.
+- `README.md` "Host testing and network setup" section with script usage,
+  expected PASS output, actual HTTP 200 response example, and DHCP LAN vs
+  direct-link AutoIP `169.254.0.0/16` host setup examples for Linux,
+  macOS and Windows.
+- `Build and firmware guide.md` section 7 "Host verification and network
+  setup" covering Linux/Windows/macOS invocation, expected output, HTTP
+  response, network segment table and temporary link-local commands.
+
+### Verified
+
+- `python3 -m py_compile host_test.py` PASS.
+- Hardware run against the programmed `rv32_tcp` bitstream over wired
+  `enp100s0` (`python3 host_test.py 192.168.123.134 --bind-ip
+  192.168.123.103 --bind-dev enp100s0 --show-http`,
+  `logs/ethernet_rv32_tcp_host_test_script_20261230_185602.log`): all 8
+  checks PASS (ping 4/4 0% loss, HTTP 200 296 B, TCP echo 14/1024/1000 B
+  match, UDP echo 13/1000 B match, 100x1000 B UDP burst 0 fails).
+- Negative check (`--udp-port 12346 --udp-burst 0 --timeout 1`): FAIL
+  with non-zero exit code.
+- No RTL/firmware/prebuilt changes; `rv32_tcp.fs.xz` SHA-256 unchanged.
+
 ## [2026-12-30] - Add RV32 VexRiscv + lwIP + DDR3 Ethernet demo
 
 ### Added

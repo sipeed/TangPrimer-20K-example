@@ -72,6 +72,7 @@ direct host link), and USB-JTAG/Programmer access.
 
 ```
 | -- README.md, Development notes.md, CHANGELOG.md, Build and firmware guide.md
+| -- host_test.py                               --> repeatable host test (stdlib Python 3)
 | -- rv32_tcp.gprj                              --> Gowin project (top: rv32_tcp_top)
 | -- rv32_tcp.fs.xz                             --> prebuilt bitstream (V1.9.12.04)
 | -- impl/rv32_tcp_process_config.json          --> process configuration
@@ -165,24 +166,19 @@ IP ip=192.168.123.134 mask=255.255.255.0 gw=192.168.123.1 mode=DHCP
 ```
 
 - Test from a host on the same network (use the `ip=` address assigned by
-  DHCP or the `169.254.x.x` AutoIP address):
+  DHCP or the `169.254.x.x` AutoIP address). The repeatable test script in
+  this directory exercises ICMP, HTTP, TCP echo and UDP echo (including a
+  100 x 1000-byte UDP burst):
 
 ```bash
-ping -c 4 <board-ip>
-curl http://<board-ip>/
-python3 - <<'PY'
-import socket
-ip = "<board-ip>"
-s = socket.create_connection((ip, 7), timeout=5)
-s.sendall(b"hello-tcp-echo")
-print(s.recv(64))
-s.close()
-u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-u.settimeout(3)
-u.sendto(b"udp-echo-test", (ip, 12345))
-print(u.recvfrom(2048))
-PY
+python3 host_test.py <board-ip> --bind-ip <host-ip> --bind-dev <wired-iface>
+# example on a dual-homed Linux host:
+python3 host_test.py 192.168.123.134 --bind-ip 192.168.123.103 --bind-dev enp100s0
 ```
+
+  See [Host testing and network setup](#host-testing-and-network-setup)
+  below for requirements, options, expected output and DHCP/AutoIP network
+  configuration examples.
 
 - If no DHCP server answers, lwIP's cooperative DHCP/AutoIP assigns an
   address in `169.254.0.0/16`; the UART reports
@@ -193,6 +189,123 @@ PY
 - To rebuild the Gowin bitstream after firmware changes, run
   `scripts/ethernet/run_build.sh` (or `scripts/ethernet/run_build.sh <log>`)
   and then `scripts/ethernet/package_fs_xz.sh`.
+
+## Host testing and network setup
+
+### Repeatable host test script
+
+`host_test.py` requires Python 3 (standard library only) and the host OS
+`ping` command. Run it from this directory or pass the full path:
+
+```bash
+python3 host_test.py <board-ip> \
+  [--bind-ip <host-ip>] [--bind-dev <iface>] \
+  [--ping-count 4] [--timeout 3] \
+  [--tcp-sizes 14,1024,1000] [--udp-sizes 13,1000] \
+  [--udp-burst 100] [--udp-burst-size 1000] \
+  [--show-http] [--allow-loss] \
+  [--http-port 80] [--tcp-port 7] [--udp-port 12345] \
+  [--skip-ping] [--skip-http] [--skip-tcp] [--skip-udp]
+```
+
+- `--bind-ip` binds the host source IPv4 address used by ping/HTTP/TCP/UDP.
+- `--bind-dev` (Linux/macOS) binds the sockets to a specific network
+  interface as well (`SO_BINDTODEVICE` on Linux, `IP_BOUND_IF` on macOS,
+  and the `ping -I`/`-b` interface option). Use it when the host has both
+  Wi-Fi and Ethernet on the same subnet so traffic really uses the wired
+  link; `--bind-ip` alone may still follow the host's preferred route.
+- Defaults run 4 pings, GET `/`, TCP echo at 14/1024/1000 bytes, UDP echo
+  at 13/1000 bytes and a 100 x 1000-byte UDP burst. Any failure exits
+  non-zero; `--allow-loss` only relaxes the optional UDP burst check.
+- `--show-http` prints the full HTTP response headers/body; `--udp-burst 0`
+  disables the burst; `--skip-*` skips individual test groups.
+
+Expected output (wired test; counters and byte lengths vary per run):
+
+```text
+board=192.168.123.134 bind_ip=192.168.123.103 bind_dev=enp100s0
+[PASS] icmp ping: 4/4 received, 0% loss
+[PASS] HTTP port 80: 200 OK, text/plain, 294 bytes
+[PASS] TCP echo :7 len 14: match
+[PASS] TCP echo :7 len 1024: match
+[PASS] TCP echo :7 len 1000: match
+[PASS] UDP echo :12345 len 13: match from 192.168.123.134:12345
+[PASS] UDP echo :12345 len 1000: match from 192.168.123.134:12345
+[PASS] UDP burst :12345: 100x1000B: fails 0, min/avg/max ms 1.66/1.81/2.04
+
+RESULT: PASS (8 checks)
+```
+
+### Expected HTTP response example
+
+`GET http://<board-ip>/` returns `HTTP/1.1 200 OK` with
+`Content-Type: text/plain`, `Connection: close` and a `Content-Length`
+header (the length follows the decimal counter widths). Example captured
+from hardware:
+
+```text
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Connection: close
+Content-Length: 296
+
+rv32_tcp (GW2A-18C VexRiscv + lwIP 2.2.1)
+MAC: 06:00:aa:bb:0c:dd
+IP: 192.168.123.134  mask: 255.255.255.0  gw: 192.168.123.1
+mode: DHCP
+uptime_ms: 2833685
+rx_frames: 2759
+tx_frames: 664
+tcp_conns: 16
+http_reqs: 10
+udp_reqs: 530
+services: tcp-echo:7 http:80 udp-echo:12345 icmp:enabled
+```
+
+`mode:` is `DHCP` for a DHCP lease, `AutoIP/link-local` for a
+`169.254.x.x` address, or `no-address` before an address is assigned.
+Manual one-off checks remain available: `curl http://<board-ip>/`,
+`ping -c 4 <board-ip>` and a TCP connect to port 7.
+
+### Network segment setup
+
+| Scenario | Board address | Host address | Notes |
+| --- | --- | --- | --- |
+| DHCP LAN (default) | Lease from LAN DHCP, e.g. `192.168.123.134/24`, gw `192.168.123.1` | An address in the same `/24`, e.g. `192.168.123.103/24` | Check UART for `IP ip=... mask=... gw=... mode=DHCP`; no host network changes needed. |
+| Direct link, no DHCP | AutoIP fallback `169.254.x.x/16` after cooperative DHCP/AutoIP tries (`mode=AutoIP(169.254)` on UART) | Temporarily add a `169.254.0.0/16` address (e.g. `169.254.10.2/16`) on the wired interface | Admin/root commands; remove the temporary address afterward. |
+
+Find the host wired address:
+
+- **Linux**: `ip -br addr` (e.g. `enp100s0 192.168.123.103/24`); pass
+  `--bind-ip <host-ip> --bind-dev <iface>` when Wi-Fi is also present.
+- **Windows**: `ipconfig`; use `py -3 host_test.py <board-ip> --bind-ip
+  <host-ip>` (or run from a Python 3 shell). `--bind-dev` is Linux/macOS
+  only; temporarily disable Wi-Fi if the route is ambiguous.
+- **macOS**: `ifconfig` (e.g. `en0`); pass `--bind-ip <host-ip> --bind-dev
+  en0`.
+
+Temporary link-local address for direct-link AutoIP testing (optional,
+requires admin/root; restore afterward):
+
+```bash
+# Linux
+sudo ip addr add 169.254.10.2/16 dev enp100s0
+python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev enp100s0
+sudo ip addr del 169.254.10.2/16 dev enp100s0
+
+# macOS
+sudo ifconfig en0 alias 169.254.10.2 netmask 255.255.0.0
+python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev en0
+sudo ifconfig en0 -alias 169.254.10.2
+
+# Windows (elevated PowerShell; substitute the adapter name)
+netsh interface ipv4 add address "Ethernet" 169.254.10.2 255.255.0.0
+py -3 host_test.py 169.254.x.x --bind-ip 169.254.10.2
+netsh interface ipv4 delete address "Ethernet" 169.254.10.2
+```
+
+These commands are examples only; use the actual interface name and board
+address shown by the UART log.
 
 ## Pins and controls
 

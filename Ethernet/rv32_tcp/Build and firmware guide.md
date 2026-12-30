@@ -317,6 +317,125 @@ workflow; it may still be useful if you specifically need the Linux
   a persistent external storage/network loader, plus a RAM/BSRAM budget
   review (BSRAM is already 46/46 = 100%).
 
+## 7. Host verification and network setup
+
+The repository includes `Ethernet/rv32_tcp/host_test.py`, a repeatable
+Python 3 standard-library host test. It requires only Python 3 and the host
+OS `ping` executable; no extra pip packages are needed. It checks:
+
+- ICMP ping (`--ping-count`, default 4; requires 0% loss and all replies)
+- HTTP status page on port 80 (`200 OK`, `text/plain`, valid
+  `Content-Length`, `rv32_tcp`/`MAC:`/`IP:`/`mode:`/`services:` fields and
+  the reported IP matching the target)
+- TCP echo on port 7 (default 14/1024/1000-byte payloads, byte-for-byte)
+- UDP echo on port 12345 (default 13/1000-byte payloads) and a 100 x
+  1000-byte UDP burst (`--udp-burst 0` disables the burst; `--allow-loss`
+  relaxes only the burst check)
+
+The command exits `0` only when all selected tests pass. See the options
+with `python3 host_test.py --help`; `--skip-ping`, `--skip-http`,
+`--skip-tcp`, `--skip-udp`, `--show-http`, `--timeout`, and custom
+`--tcp-sizes`/`--udp-sizes`/`--*-port` are available.
+
+### 7.1 Running on Linux, Windows and macOS
+
+```bash
+# Linux (from Ethernet/rv32_tcp/)
+python3 host_test.py 192.168.123.134 --bind-ip 192.168.123.103 --bind-dev enp100s0
+
+# macOS (from Ethernet/rv32_tcp/)
+python3 host_test.py <board-ip> --bind-ip <host-ip> --bind-dev en0
+
+# Windows (PowerShell or cmd; --bind-dev is Linux/macOS only)
+py -3 host_test.py <board-ip> --bind-ip <host-ip>
+```
+
+- Use the board address printed by the UART (`IP ip=...`) and a host
+  IPv4 address on the same subnet.
+- `--bind-ip` selects the source IPv4 address for ping/HTTP/TCP/UDP;
+  `--bind-dev` also binds the sockets and ping to a specific interface
+  (`SO_BINDTODEVICE` on Linux, `IP_BOUND_IF` on macOS). On a dual-homed
+  host where Wi-Fi and Ethernet share the same subnet, pass both so
+  traffic uses the wired interface instead of following the preferred
+  route. On Windows, temporarily disable Wi-Fi if the route is ambiguous.
+- Run without `--bind-ip`/`--bind-dev` only on a single-interface host.
+- Find the host address with `ip -br addr` (Linux), `ifconfig` (macOS), or
+  `ipconfig` (Windows).
+
+Expected wired output (counters/lengths vary):
+
+```text
+board=192.168.123.134 bind_ip=192.168.123.103 bind_dev=enp100s0
+[PASS] icmp ping: 4/4 received, 0% loss
+[PASS] HTTP port 80: 200 OK, text/plain, 294 bytes
+[PASS] TCP echo :7 len 14: match
+[PASS] TCP echo :7 len 1024: match
+[PASS] TCP echo :7 len 1000: match
+[PASS] UDP echo :12345 len 13: match from 192.168.123.134:12345
+[PASS] UDP echo :12345 len 1000: match from 192.168.123.134:12345
+[PASS] UDP burst :12345: 100x1000B: fails 0, min/avg/max ms 1.66/1.81/2.04
+
+RESULT: PASS (8 checks)
+```
+
+### 7.2 HTTP response example
+
+`curl http://<board-ip>/` or `host_test.py --show-http` returns:
+
+```text
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Connection: close
+Content-Length: 296
+
+rv32_tcp (GW2A-18C VexRiscv + lwIP 2.2.1)
+MAC: 06:00:aa:bb:0c:dd
+IP: 192.168.123.134  mask: 255.255.255.0  gw: 192.168.123.1
+mode: DHCP
+uptime_ms: 2833685
+rx_frames: 2759
+tx_frames: 664
+tcp_conns: 16
+http_reqs: 10
+udp_reqs: 530
+services: tcp-echo:7 http:80 udp-echo:12345 icmp:enabled
+```
+
+`mode:` reflects the address source: `DHCP`, `AutoIP/link-local` for
+`169.254.x.x`, `static`, or `no-address`. `Content-Length` matches the
+body byte count (which varies with decimal counter widths).
+
+### 7.3 Network segments: DHCP LAN vs direct-link AutoIP
+
+| Scenario | Board UART / HTTP status | Host setup |
+| --- | --- | --- |
+| DHCP LAN (normal) | UART `IP ip=<lan-ip> mask=255.255.255.0 gw=<gw> mode=DHCP`; HTTP `mode: DHCP` | Host already has an address in the same subnet, e.g. `192.168.123.103/24` with board `192.168.123.134/24`. No host network changes. Pass `--bind-ip`/`--bind-dev` if dual-homed. |
+| Direct link, no DHCP server | After DHCP/AutoIP cooperation tries, UART `IP ip=169.254.x.x mask=255.255.0.0 gw=0.0.0.0 mode=AutoIP(169.254)`; HTTP `mode: AutoIP/link-local` | Temporarily add a link-local host address in `169.254.0.0/16` on the wired interface (e.g. `169.254.10.2/16`), test, then remove it. Admin/root required. |
+
+Temporary address examples (substitute the real interface name, board
+address and host address; restore/remove afterward):
+
+```bash
+# Linux
+sudo ip addr add 169.254.10.2/16 dev enp100s0
+python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev enp100s0
+sudo ip addr del 169.254.10.2/16 dev enp100s0
+
+# macOS
+sudo ifconfig en0 alias 169.254.10.2 netmask 255.255.0.0
+python3 host_test.py 169.254.x.x --bind-ip 169.254.10.2 --bind-dev en0
+sudo ifconfig en0 -alias 169.254.10.2
+
+# Windows (elevated PowerShell)
+netsh interface ipv4 add address "Ethernet" 169.254.10.2 255.255.0.0
+py -3 host_test.py 169.254.x.x --bind-ip 169.254.10.2
+netsh interface ipv4 delete address "Ethernet" 169.254.10.2
+```
+
+For a quick AutoIP diagnostic build, firmware can be built with
+`FW_EXTRA_CFLAGS=-DFORCE_AUTOIP scripts/ethernet/build_fw.sh`; the normal
+prebuilt starts DHCP first and falls back via cooperative AutoIP.
+
 ## References
 
 - GOWIN Semiconductor: "GOWIN Semiconductor Introduces Educational EDA
