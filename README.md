@@ -76,7 +76,7 @@ This is an example driving 1.14 inch spi screen.
 
 ![spi_lcd](./.assets/spi_lcd.jpg)
 
-### [RGB_lcd](./RGB_lcd/readme.md)
+### [RGB_lcd](./RGB_lcd/README.md)
 
 Screen datasheet: [Click me](https://dl.sipeed.com/shareURL/TANG/Nano%209K/6_Chip_Manual/EN/LCD_Datasheet)
 
@@ -91,6 +91,23 @@ Colorbar on screen
 | rgb_lcd_4.3inch_colorbar                                    | rgb_lcd_5inch_colorbar                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------- |
 | ![lcd_4.3inch_colorbar](./.assets/lcd_4.3inch_colorbar.jpg) | ![lcd_5inch_colorbar](./.assets/lcd_5inch_colorbar.jpg) |
+
+Refreshed with **Gowin EDA V1.9.12.04 (89079)**: four rPLL wrappers
+regenerated with pinned `GowinModGen`, explicit `lcd.sdc` clock constraints
+added, process configs fixed, and 5" colorbar `rst_n`/LVCMOS33/CDC issues
+fixed. Recommended `.fs.xz` prebuilts (SRAM-loadable after `xz -d`; original
+V1.9.8.07/V1.9.8.09 prebuilts preserved separately as `*_legacy.fs.xz`):
+
+| Project | Display | Recommended prebuilt | Preserved legacy |
+| --- | --- | --- | --- |
+| `480x272_4.3inch_lcd` | 480x272 (4.3") | [`lcd_test.fs.xz`](./RGB_lcd/480x272_4.3inch_lcd/lcd_test.fs.xz) | [`lcd_test_legacy.fs.xz`](./RGB_lcd/480x272_4.3inch_lcd/lcd_test_legacy.fs.xz) |
+| `800x480_5inch_lcd` | 800x480 (5") | [`lcd_test.fs.xz`](./RGB_lcd/800x480_5inch_lcd/lcd_test.fs.xz) | [`lcd_test_legacy.fs.xz`](./RGB_lcd/800x480_5inch_lcd/lcd_test_legacy.fs.xz) |
+| `rgb_lcd_4.3inch_colorbar` | 480x272 (4.3") | [`fpga_project_14.fs.xz`](./RGB_lcd/rgb_lcd_4.3inch_colorbar/fpga_project_14.fs.xz) | [`fpga_project_14_legacy.fs.xz`](./RGB_lcd/rgb_lcd_4.3inch_colorbar/fpga_project_14_legacy.fs.xz) |
+| `rgb_lcd_5inch_colorbar` | 800x480 (5") | [`rgb_lcd.fs.xz`](./RGB_lcd/rgb_lcd_5inch_colorbar/rgb_lcd.fs.xz) | [`rgb_lcd_legacy.fs.xz`](./RGB_lcd/rgb_lcd_5inch_colorbar/rgb_lcd_legacy.fs.xz) |
+
+See [RGB_lcd/README.md](./RGB_lcd/README.md),
+[Development notes.md](./RGB_lcd/Development%20notes.md) and
+[CHANGELOG.md](./RGB_lcd/CHANGELOG.md).
 
 ### [Cam2HDMI](./Cam2HDMI/README.md)
 
