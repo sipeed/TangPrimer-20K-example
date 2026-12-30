@@ -12,6 +12,7 @@
 - [TangPrimer-20K-example](#tangprimer-20k-example)
   - [Note](#note)
     - [Error code:RP2017](#error-coderp2017)
+  - [Repository conventions](#repository-conventions)
   - [Examples](#examples)
     - [Lite-bottom\_test\_project](#lite-bottom_test_project)
     - [DDR-Test](#ddr-test)
@@ -51,12 +52,47 @@ When you meet error code `PR2017`, just enable corresponding IO as regular IO.
 
 Click `Project` in top menu bar and choose `Configuration`, then enable the corresponding Dual Purpose Pin to deal with this error.
 
+## Repository conventions
+
+- **Target hardware**: Sipeed Tang Primer 20K core board
+  (`GW2A-LV18PG256C8/I7`, GW2A-18C, PBGA256) with Dock/carrier board as
+  required by each demo.
+- **Toolchain**: the refreshed demos are built and verified with pinned
+  **Gowin EDA V1.9.12.04 (89079)**. Upstream baseline demos (`Micarray`,
+  `PT8211`, `USB`, `SPI_lcd`, `Lite-bottom_test_project`,
+  `Ethernet/verilog_UDP`, `rocket`) keep their original project files and
+  preserved prebuilt bitstreams; they are clearly marked as upstream
+  baseline and were not rebuilt with V1.9.12.04.
+- **Prebuilt bitstreams**: all tracked prebuilt bitstreams use `.fs.xz`
+  compression (raw `.fs` files are not tracked). Decompress with
+  `xz -dc <name>.fs.xz > <name>.fs` and load the resulting `.fs` to
+  **SRAM** with Gowin Programmer for testing; do not write Flash/SD unless
+  intended. `*_legacy.fs.xz` files preserve original/upstream bitstreams
+  for comparison or rollback.
+- **Refresh status at a glance**: refreshed/verified demos are
+  [DDR-test](./DDR-test/README.md), [WS2812](./WS2812/README.md),
+  [Cam2HDMI](./Cam2HDMI/README.md), [Cam2lcd](./Cam2lcd/README.md),
+  [RGB_lcd](./RGB_lcd/README.md), [HDMI](./HDMI/README.md),
+  [Ethernet/rv32_tcp](./Ethernet/rv32_tcp/README.md),
+  [UART](./UART/README.md) and [LiteX](./Litex/README.md). Each has a
+  `README.md`, `Development notes.md` and `CHANGELOG.md` with build and
+  hardware verification records.
+- **Workspace helper scripts/logs**: several docs mention scripts under
+  `scripts/...` (for example `scripts/uart/` or `scripts/ethernet/`) or
+  hardware logs under `logs/...`. Those are maintainer workspace automation
+  and evidence outside this example repository; every project can be
+  opened, built and programmed directly with Gowin EDA, and the demo
+  READMEs describe that standard flow.
+
 ## Examples
 
-### [Lite-bottom_test_project](./Lite-bottom_test_project/test_board/README.md)
+### [Lite-bottom_test_project](./Lite-bottom_test_project/README.md)
 
-This is the test project which is used for testing Lite-bottom and core board(Factory test).
-Including the DDR-Test project and another demo containing all other usable IO blink.
+This is the factory-test project for testing the Lite-bottom and core
+board, combining the DDR3 memory test with another demo that toggles all
+usable IOs (`test_board/bottom_board_test.gprj`, top `top`). No prebuilt
+bitstream is tracked for this upstream baseline demo; see
+[Lite-bottom_test_project/README.md](./Lite-bottom_test_project/README.md).
 
 ### [DDR-Test](./DDR-test/README.md)
 
@@ -72,9 +108,14 @@ output and pin constraints, and
 [Development notes.md](./DDR-test/Development%20notes.md) /
 [CHANGELOG.md](./DDR-test/CHANGELOG.md) for technical and change history.
 
-### SPI_lcd
+### [SPI_lcd](./SPI_lcd/README.md)
 
-This is an example driving 1.14 inch spi screen.
+This is an example driving a 1.14 inch SPI LCD (ST7789-style 240 x 135
+init sequence and three horizontal RGB565 color bands). The upstream
+project `spi_lcd/lcd114_test.gprj` (top `lcd114_test`) and preserved
+prebuilt [`lcd114_test.fs.xz`](./SPI_lcd/spi_lcd/lcd114_test.fs.xz) are in
+`SPI_lcd/`; see [SPI_lcd/README.md](./SPI_lcd/README.md) for pins and
+usage.
 
 ![spi_lcd](./.assets/spi_lcd.jpg)
 
@@ -172,13 +213,22 @@ comparison/rollback only. See
 
 ![cam2lcd](./.assets/cam2lcd.jpg)
 
-### Micarray
+### [Micarray](./Micarray/README.md)
 
-There is demo for micarray board.
+SK9822 RGB LED chain demo (`SK9822_RGB_LED/SK9822.gprj`, top `top`): drives
+the chain from `sk9822_ck` (`P9`) / `sk9822_da` (`T9`) with a rotating color
+pattern from the 27 MHz clock. Preserved upstream prebuilt:
+[`SK9822.fs.xz`](./Micarray/SK9822_RGB_LED/SK9822.fs.xz). See
+[Micarray/README.md](./Micarray/README.md) for details and baseline notes.
 
 ### [rocket](./rocket/README.md)
 
-This runs a `rv32ic` rocket core with a UART peripheral attached. This example system outputs `A` via UART infinitely.
+This runs a `rv32ic` rocket core with a UART peripheral attached. This
+example system outputs `A` via UART infinitely. The prebuilt
+[`openrigil-uart-wrapper-reset.fs.xz`](./rocket/openrigil-uart-wrapper-reset.fs.xz)
+is preserved in `rocket/` (decompress with `xz -dc` before programming);
+there is no `.gprj` project in the repository (see
+[rocket/README.md](./rocket/README.md) for the upstream RTL/Yosys/PnR flow).
 
 ### [LiteX](./Litex/README.md)
 
@@ -212,9 +262,13 @@ HSV->RGB (hue 0..359, S=200, V=30, 10 fps) and deterministic WS2812 timing on
 [CHANGELOG.md](./WS2812/CHANGELOG.md) and the prebuilt
 [`WS2812.fs.xz`](./WS2812/WS2812.fs.xz).
 
-### USB
+### [USB](./USB/Readme.md)
 
-Demo of onboard USB3317 Hi-Speed USB serial pool based on LUNA.
+USB3317 ULPI Hi-Speed USB serial demo based on LUNA
+(`usb_serial/usb_example.gprj`, top `top`). Preserved upstream prebuilt:
+[`usb_example.fs.xz`](./USB/usb_serial/usb_example.fs.xz). See
+[USB/Readme.md](./USB/Readme.md) for the upstream usage notes and
+screenshots.
 
 ### UART
 
@@ -234,7 +288,10 @@ echoes received bytes back to the host.
 
 ### PT8211 (Stereo Audio)
 
-A demo to drive PT8211-S which is the audio DAC on Primer 20K Dock. Be careful of the voice because it's loud.
+A demo driving the PT8211-S audio DAC on the Primer 20K Dock with a ROM-based
+sine wave (`pt8211.gprj`, top `top`). Preserved upstream prebuilt:
+[`pt8211.fs.xz`](./PT8211/pt8211.fs.xz) (Gowin V1.9.8.09, UserCode
+`0x000064B0`). **Be careful of the volume — the output can be loud.**
 
 ### Ethernet
 
@@ -242,15 +299,18 @@ A demo to drive PT8211-S which is the audio DAC on Primer 20K Dock. Be careful o
   UDP/ARP demo from [LAKKA](https://github.com/ZiyangYE)
   [verilog_UDP](https://github.com/ZiyangYE/verilog_UDP). The FPGA IP/MAC are
   top-level parameters `IP_ADR` (default `192.168.15.14`) and `MAC_ADR`
-  (default `06:00:AA:BB:0C:DD`) in `src/top.sv`; default behavior and the
-  original prebuilt are preserved.
+  (default `06:00:AA:BB:0C:DD`) in `src/top.sv`; default behavior is
+  preserved. Prebuilt:
+  [`udp_18k.fs.xz`](./Ethernet/verilog_UDP/udp_18k/udp_18k.fs.xz); usage
+  instructions: [`usage.md`](./Ethernet/verilog_UDP/usage.md).
 - [rv32_tcp](./Ethernet/rv32_tcp/README.md) — new bare-metal RV32 VexRiscv +
   lwIP 2.2.1 + onboard DDR3 Ethernet demo with DHCP + AutoIP (`169.254.x.x`)
   fallback, ICMP ping, TCP echo (port 7), HTTP status page (port 80) and UDP
   echo (port 12345). Prebuilt
   [`rv32_tcp.fs.xz`](./Ethernet/rv32_tcp/rv32_tcp.fs.xz) built with Gowin EDA
   V1.9.12.04. See [Ethernet/README.md](./Ethernet/README.md) for both
-  projects and [rv32_tcp/Development notes.md](./Ethernet/rv32_tcp/Development%20notes.md)
+  projects, [rv32_tcp/README.md](./Ethernet/rv32_tcp/README.md) for usage and
+  [rv32_tcp/Development notes.md](./Ethernet/rv32_tcp/Development%20notes.md)
   for technical/verification details.
 
 ## Tang Primer 20K Dock pin constrain
@@ -307,7 +367,7 @@ The reset pin on primer 20K is `T10`
 
 | PORT           | IO     | Pin | PORT            | IO     | Pin |
 | -------------- | ------ | --- | --------------- | ------ | --- |
-| phyrst         | output | F10 | netrmii_clk50m" | input  | A9  |
+| phyrst         | output | F10 | netrmii_clk50m  | input  | A9  |
 | netrmii_txd[0] | output | D16 | netrmii_txd[1]  | output | E14 |
 | netrmii_txen   | output | E16 | netrmii_rx_crs  | input  | M6  |
 | netrmii_rxd[0] | input  | F15 | netrmii_rxd[1]  | input  | C9  |
