@@ -17,7 +17,7 @@ parameter H_FP = 16'd2;
 parameter H_SYNC = 16'd41;    
 parameter H_BP = 16'd2;       
 parameter V_ACTIVE = 16'd272; 
-parameter V_FP  = 16'd2;     
+parameter V_FP  = 16'd288;    // 2 + 286 extra lines: V_TOTAL=572, 29.97Hz @9MHz (30fps camera)
 parameter V_SYNC  = 16'd10;   
 parameter V_BP  = 16'd2;     
 parameter HS_POL = 1'b0;
@@ -89,7 +89,7 @@ always@(posedge clk or posedge rst)
 begin
 	if(rst == 1'b1)
 		vs_reg <= 1'd0;
-	else if((v_cnt == V_ACTIVE + V_FP + V_SYNC + V_BP) && (h_cnt == H_FP - 1))//vertical sync begin
+	else if((v_cnt == V_TOTAL - 1) && (h_cnt == H_FP - 1))//vertical sync begin (frame wrap)
 		vs_reg <= VS_POL;
 	else if((v_cnt == V_SYNC) && (h_cnt == H_FP - 1))//vertical sync end
 		vs_reg <= ~VS_POL;  

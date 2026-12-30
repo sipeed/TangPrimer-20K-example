@@ -263,8 +263,8 @@ begin
 	    10'd253: lut_data <= {8'h78 , 24'h301900}; //Flash disable
 	    10'd254: lut_data <= {8'h78 , 24'h303108}; //Bypass regulator
 	    // DRIVE_CAPABILITY (0x302c): 0x02=1x, 0x42=2x, 0x82=3x, 0xC2=4x.
-	    // Warning: raising drive above 0x02 can cause severe sensor heating on this module.
-		10'd255: lut_data <= {8'h78 , 24'h302c02}; //Confirmed default: output drive 1x
+	    // Unified mode binding: 30Hz -> 1x (0x02); 60Hz -> 3x (0x82, may increase sensor heating).
+		10'd255: lut_data <= {8'h78 , 16'h302c, (cam_60fps ? 8'h82 : 8'h02)}; // 60Hz: 3x drive, 30Hz: 1x drive
 	    10'd256: lut_data <= {8'hff , 24'hffffff}; // end marker (I2C config done)
 		default:lut_data <= {8'h00,16'h0000,8'h00};
 	endcase

@@ -16,6 +16,10 @@ create_generated_clock -name mem_clk -source [get_pins {cmos_pll_m0/rpll_inst/CL
 // DDR3 PHY fclkdiv: mem_clk / 4 = 100MHz dma_clk (DDR3 clk_out)
 create_generated_clock -name dma_clk -source [get_pins {mem_pll_m0/rpll_inst/CLKOUT}] -master_clock mem_clk -divide_by 4 -multiply_by 1 [get_pins {DDR3_Memory_Interface_Top_inst/gw3_top/i4/fclkdiv/CLKOUT}]
 
+// unified LCD frame sync for LED heartbeat counter (default 30Hz mode; 60Hz mode uses half divide)
+// 480x272 color_bar/syn_gen lcd_vs (30Hz default V_TOTAL=572): 525 * 572 = 300300 video_clk per frame; 60Hz mode V_TOTAL=286 -> 150150
+create_generated_clock -name lcd_vs -source [get_pins {sys_pll_m0/rpll_inst/CLKOUT}] -master_clock video_clk -divide_by 300300 -multiply_by 1 [get_nets {lcd_vs_d}]
+
 // camera pclk / vsync
 create_clock -name cmos_pclk -period 10.000 -waveform {0 5.000} [get_ports {cmos_pclk}]
 // cmos_8_16bit de_o = cmos_pclk / 2 used as VFB write clock
@@ -26,6 +30,7 @@ create_clock -name cmos_vsync -period 1000.000 -waveform {0 500.000} [get_ports 
 set_clock_groups -asynchronous -group [get_clocks {clk}]
                                -group [get_clocks {cmos_clk}]
                                -group [get_clocks {video_clk}]
+                               -group [get_clocks {lcd_vs}]
                                -group [get_clocks {mem_clk}]
                                -group [get_clocks {dma_clk}]
                                -group [get_clocks {cmos_pclk}]

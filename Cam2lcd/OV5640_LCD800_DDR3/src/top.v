@@ -38,7 +38,7 @@ module top(
 	output[4:0]                 lcd_b	           //lcd blue
 );
 
-parameter CAMERA_60FPS = 0; // 0: 30fps default, 1: enable 60fps camera mode
+parameter CAMERA_60FPS = 0; // Unified mode: 0 = 30Hz bundle (OV5640 30fps, 1x drive, LCD 30Hz); 1 = 60Hz bundle (OV5640 60fps, 3x drive, LCD 60Hz)
 
 //memory interface
 wire                   memory_clk         ;
@@ -102,12 +102,17 @@ assign cmos_pwdn = 1'b0;
 assign cmos_rst_n = 1'b1;
 assign write_data = {cmos_16bit_data[4:0],cmos_16bit_data[10:5],cmos_16bit_data[15:11]};
 
-//状态指示灯
-// assign state_led[3] = 
-// assign state_led[2] = 
-assign state_led[3:2] = 2'b00; // unused LEDs
-assign state_led[1] = rst_n; //复位指示灯
-assign state_led[0] = init_calib_complete; //DDR3初始化指示灯
+//状态指示灯 (active-low LEDs: normal = on/blinking, off = fault/reset)
+assign state_led[0] = ~init_calib_complete; // on when DDR3 calibration complete
+assign state_led[1] = ~rst_n;               // on when out of reset (normal)
+reg [5:0] cam_running;
+assign state_led[2] = ~cam_running[5];      // blink on camera vsync when camera running
+always@(posedge cmos_vsync)
+	cam_running <= cam_running + 6'd1;
+reg [5:0] lcd_running;
+assign state_led[3] = ~lcd_running[5];      // blink on LCD vsync when display running
+always@(posedge lcd_vs)
+	lcd_running <= lcd_running + 6'd1;
 
 //generate the CMOS sensor clock and the SDRAM controller clock
 sys_pll sys_pll_m0(
@@ -159,6 +164,7 @@ cmos_8_16bit cmos_8_16bit_m0(
 
 //The video output timing generator and generate a frame read data request
 wire out_de;
+localparam [15:0] LCD_V_TOTAL = (CAMERA_60FPS != 0) ? 16'd505 : 16'd1010; // unified mode: 60Hz -> 505, 30Hz -> 1010
 syn_gen syn_gen_inst
 (                                   
     .I_pxl_clk   (video_clk       ),//40MHz      //65MHz      //74.25MHz    //148.5
@@ -167,7 +173,7 @@ syn_gen syn_gen_inst
     .I_h_sync    (16'd128         ),// 128
     .I_h_bporch  (16'd88          ),// 88
     .I_h_res     (16'd800         ),// 800
-    .I_v_total   (16'd505         ),//800x480: 480+1+3+21 = 505
+    .I_v_total   (LCD_V_TOTAL), // unified: 60Hz=505, 30Hz=1010
     .I_v_sync    (16'd3           ),// 3
     .I_v_bporch  (16'd21          ),// 21
     .I_v_res     (16'd480         ),// 480
@@ -254,7 +260,7 @@ Video_Frame_Buffer_Top Video_Frame_Buffer_Top_inst
 ); 
 
 
-localparam N = 7; //delay N clocks
+localparam N = 2; // delay taps aligned to VFB 2.4 1-cycle output latency (was N=7/tap4 for old VFB 1.0)
                           
 reg  [N-1:0]  Pout_hs_dn   ;
 reg  [N-1:0]  Pout_vs_dn   ;
@@ -279,25 +285,25 @@ end
 //---------------------------------------------
 `ifdef RD_VIDEO_WIDTH_16     
     assign {lcd_r,lcd_g,lcd_b}    = off0_syn_de ? off0_syn_data[15:0] : 16'h0000;//{r,g,b}
-    assign lcd_vs      			  = Pout_vs_dn[4];//syn_off0_vs;
-    assign lcd_hs      			  = Pout_hs_dn[4];//syn_off0_hs;
-    assign lcd_de      			  = Pout_de_dn[4];//off0_syn_de;
+    assign lcd_vs      			  = Pout_vs_dn[1];//syn_off0_vs;
+    assign lcd_hs      			  = Pout_hs_dn[1];//syn_off0_hs;
+    assign lcd_de      			  = Pout_de_dn[1];//off0_syn_de;
     assign lcd_dclk    			  = video_clk;//video_clk_phs;
 `endif
 
 `ifdef RD_VIDEO_WIDTH_24 
     assign {lcd_r,lcd_g,lcd_b}    = off0_syn_de ? off0_syn_data[23:0] : 24'h0000;//{r,g,b}
-    assign lcd_vs      			  = Pout_vs_dn[4];//syn_off0_vs;
-    assign lcd_hs      			  = Pout_hs_dn[4];//syn_off0_hs;
-    assign lcd_de      			  = Pout_de_dn[4];//off0_syn_de;
+    assign lcd_vs      			  = Pout_vs_dn[1];//syn_off0_vs;
+    assign lcd_hs      			  = Pout_hs_dn[1];//syn_off0_hs;
+    assign lcd_de      			  = Pout_de_dn[1];//off0_syn_de;
     assign lcd_dclk    			  = video_clk;//video_clk_phs;
 `endif
 
 `ifdef RD_VIDEO_WIDTH_32 
     assign {lcd_r,lcd_g,lcd_b}    = off0_syn_de ? off0_syn_data[23:0] : 24'h0000;//{r,g,b}
-    assign lcd_vs      			  = Pout_vs_dn[4];//syn_off0_vs;
-    assign lcd_hs      			  = Pout_hs_dn[4];//syn_off0_hs;
-    assign lcd_de      			  = Pout_de_dn[4];//off0_syn_de;
+    assign lcd_vs      			  = Pout_vs_dn[1];//syn_off0_vs;
+    assign lcd_hs      			  = Pout_hs_dn[1];//syn_off0_hs;
+    assign lcd_de      			  = Pout_de_dn[1];//off0_syn_de;
     assign lcd_dclk    			  = video_clk;//video_clk_phs;
 `endif
 

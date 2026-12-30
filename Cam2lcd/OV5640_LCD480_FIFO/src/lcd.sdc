@@ -11,8 +11,8 @@ create_clock -name clk -period 37.037 -waveform {0 18.518} [get_ports {clk}]
 create_generated_clock -name video_clk -source [get_ports {clk}] -master_clock clk -divide_by 3 -multiply_by 1 [get_pins {sys_pll_m0/rpll_inst/CLKOUT}]
 // cmos_pll: 9MHz * 8 / 3 = 24MHz cmos_clk (cmos_xclk)
 create_generated_clock -name cmos_clk -source [get_pins {sys_pll_m0/rpll_inst/CLKOUT}] -master_clock video_clk -divide_by 3 -multiply_by 8 [get_pins {cmos_pll_m0/rpll_inst/CLKOUT}]
-// 480x272 color_bar lcd_vs: 525 * 286 = 150150 video_clk per frame
-create_generated_clock -name lcd_vs -source [get_pins {sys_pll_m0/rpll_inst/CLKOUT}] -master_clock video_clk -divide_by 150150 -multiply_by 1 [get_nets {lcd_vs_d}]
+// 480x272 color_bar lcd_vs (30fps camera default): 525 * 572 = 300300 video_clk per frame
+create_generated_clock -name lcd_vs -source [get_pins {sys_pll_m0/rpll_inst/CLKOUT}] -master_clock video_clk -divide_by 300300 -multiply_by 1 [get_nets {lcd_vs_d}]
 // inverted video_clk used for lcd_dclk and FIFO negative-edge reset logic (net n4_6_3)
 create_generated_clock -name lcd_dclk -source [get_pins {sys_pll_m0/rpll_inst/CLKOUT}] -master_clock video_clk -divide_by 1 -invert [get_nets {n4_6_3}]
 

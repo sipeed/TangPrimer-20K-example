@@ -20,7 +20,7 @@ module top(
 	output[4:0]                 lcd_b	           //lcd blue
 );
 
-parameter CAMERA_60FPS = 0; // 0: 30fps default, 1: enable 60fps camera mode
+parameter CAMERA_60FPS = 0; // Unified mode: 0 = 30Hz bundle (OV5640 30fps, 1x drive, LCD 30Hz); 1 = 60Hz bundle (OV5640 60fps, 3x drive, LCD 60Hz)
 
 wire                            video_clk;         //video pixel clock
 wire                            hs;
@@ -46,7 +46,7 @@ assign lcd_dclk = ~video_clk;
 assign cmos_xclk = cmos_clk;
 assign cmos_pwdn = 1'b0;
 assign cmos_rst_n = 1'b1;
-assign rst_led = rst_n;
+assign rst_led = ~rst_n; // active-low LED: on when out of reset (normal)
 assign write_data = {cmos_16bit_data[4:0],cmos_16bit_data[10:5],cmos_16bit_data[15:11]};
 
 reg [5:0] vs_running;
@@ -102,7 +102,10 @@ cmos_8_16bit cmos_8_16bit_m0(
 );
 
 //The video output timing generator and generate a frame read data request
-video_timing_data video_timing_data_m0
+video_timing_data #(
+	.DATA_WIDTH                 (16                       ),
+	.CAMERA_60FPS               (CAMERA_60FPS             )
+) video_timing_data_m0
 (
 	.video_clk                  (video_clk                ),
 	.rst                        (~rst_n                   ),

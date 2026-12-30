@@ -1,6 +1,7 @@
 module video_timing_data
 #(
-	parameter DATA_WIDTH = 16                       // Video data one clock data width
+	parameter DATA_WIDTH = 16,                      // Video data one clock data width
+	parameter CAMERA_60FPS = 0                      // 0: 30fps camera -> 30Hz LCD; 1: 60fps camera -> 60Hz LCD
 )
 (
 	input                       video_clk,          // Video pixel clock
@@ -61,7 +62,11 @@ always@(posedge video_clk)begin
 	de <= video_de;
 end
 
-color_bar color_bar_m0(
+localparam [15:0] V_FP_SEL = (CAMERA_60FPS != 0) ? 16'd1 : 16'd506;
+
+color_bar #(
+	.V_FP(V_FP_SEL)
+) color_bar_m0(
 	.clk(video_clk),
 	.rst(video_rst 	),
 	
