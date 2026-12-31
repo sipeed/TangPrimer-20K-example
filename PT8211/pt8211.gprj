@@ -7,6 +7,7 @@
     <FileList>
         <File path="src/gowin_clkdiv/gowin_clkdiv.v" type="file.verilog" enable="1"/>
         <File path="src/gowin_rpll/gowin_rpll.v" type="file.verilog" enable="1"/>
+        <File path="src/fade_pan.v" type="file.verilog" enable="1"/>
         <File path="src/pt8211_drive.v" type="file.verilog" enable="1"/>
         <File path="src/rom_wave_sine.v" type="file.verilog" enable="1"/>
         <File path="src/top.v" type="file.verilog" enable="1"/>

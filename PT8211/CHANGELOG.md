@@ -110,3 +110,63 @@ lossless `pt8211.fs.xz` (11,008 bytes, SHA-256 `c06c8560...`).
   audible result is effectively a centered single tone. No RTL/logic,
   build, prebuilt or hardware-program behavior changed.
 - Updated top-level README PT8211 section with expected-tone/channel note.
+
+## [2026-12-31] - Fix PT8211 WS polarity and add alternating left/right fade
+
+### Changed
+
+- `src/pt8211_drive.v`: corrected WS polarity to PT8211 datasheet (WS high
+  = left channel at `b_cnt==3`, WS low = right channel at `b_cnt==19`;
+  upstream had low=left); added `gain_l`/`gain_r` 8-bit inputs, a
+  `load_ch` channel toggle, and signed gain scaling
+  `($signed(idata) * gain) [23:8]` (max 255/256, explicit slice avoids
+  EX3791). BCK/16-bit word timing unchanged; `rom_wave_sine.v` unchanged.
+- Added `src/fade_pan.v` (and added to `pt8211.gprj` FileList):
+  complementary 8-bit alternating fade envelope on the 1.5 MHz audio
+  clock, `gain_l=255-fade`, `gain_r=fade`, triangle 0..255..0, step every
+  `FADE_STEP_CYCLES=6000` clocks (4 ms/step, ~1.02 s per fade, ~2.04 s
+  full L->R->L cycle). Reset starts left full/right silent; right fades in
+  while left fades out, then reverses.
+- `src/top.v`: added top-level `parameter [15:0] FADE_STEP_CYCLES =
+  16'd6000`; instantiated `fade_pan` on `clk_1p5m_w` and connected gains
+  to `pt8211_drive`; updated WS/audio comments.
+- Updated `PT8211/README.md`, `PT8211/Development notes.md`,
+  top-level `README.md` PT8211 section with new polarity/fade behavior and
+  new prebuilt/UserCode `0xF0BF`; testbenches added in workspace
+  `scripts/pt8211/` (`tb_pt8211.v` updated, `tb_pt8211_drive.v`,
+  `tb_fade_pan.v`, `tb_pt8211_pan.v`).
+- Refreshed prebuilt `pt8211.fs.xz`: 13,236 bytes, SHA-256
+  `44c73af10f27a91bdb82580d94e3c64467504abd03645d4502ea3b25e17fcc48`;
+  raw `.fs` 7,261,998 bytes SHA-256
+  `31100d7689436e4d5b59b6cb9be3bfc31b0767f83e040b6aa907ef5293cef251`,
+  V1.9.12.04 (89079), UserCode/CheckSum `0x0000F0BF`/`0xF0BF`, Created
+  `Thu Dec 31 12:56:55 2026`; xz round-trip byte-identical. Legacy
+  `pt8211_legacy.fs.xz` unchanged.
+
+### Verified
+
+- Simulation PASS (`logs/pt8211_sim_20261231.txt`,
+  `logs/pt8211_sim_drive_20261231.txt`,
+  `logs/pt8211_sim_fade_pan_20261231.txt`,
+  `logs/pt8211_sim_pan_20261231.txt`):
+  - top initial phase: WS high (left) = `table[3..]*255>>8` sequence
+    (140 words including negative values, min -32630/max +32629); WS low
+    (right) all zero; BCK 666.664 ns; PA_EN=1; LED reset=1;
+  - driver unit: signed gain L=200/R=100 on -2048 gives -1600 (high/left)
+    and -800 (low/right);
+  - fade unit: 6000-cycle steps, gains sum 255, 510 changes, full cycle
+    3,060,000 cycles = 2.04 s, reset 255/0, midpoint 0/255;
+  - accelerated pan integration (`FADE_STEP_CYCLES=64`): left starts full,
+    right fades in to >30000 peak as left fades out.
+- Final build (`logs/pt8211_build_pan_final_20261231.log`): 0 errors,
+  0 warnings (only `NOTE EX0101`), 0 setup/hold violations (444 paths /
+  205 endpoints); worst setup +32.959 ns, hold +0.425 ns, min pulse
+  +16.189 ns; Fmax `clk` 245.236 MHz @27, `clk_1p5m` 129.373 MHz; Logic
+  `154/20736` (149 LUT, 5 ALU), Reg `84/16173`, DSP `0.5/24` (1
+  MULT18X18), BSRAM `1/46` pROM, I/O `7/207`; `.bin` SHA-256 `c9d15d61...`,
+  `.vg` SHA-256 `b126f244...`.
+- Hardware SRAM Program: first attempt rc=17 UserCode 0x00000000/Status
+  0x00004460 (log `logs/pt8211_pan_program_20261231_125700.log`); retry
+  succeeded log `logs/pt8211_pan_retry_program_20261231_125937.log` rc=0
+  UserCode `0x0000F0BF` Status `0x00006020`, no Flash/SD writes. Audible
+  L/R fade/polarity confirmation remains user bench check (low volume).

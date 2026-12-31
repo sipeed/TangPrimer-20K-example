@@ -1,10 +1,12 @@
-module top(
+module top #(
+    parameter [15:0] FADE_STEP_CYCLES = 16'd6000
+)(
     input        clk      ,
     input        rst_n    , //reset button (active-low, T10)
     
     //pt8211接口
     output       HP_BCK   , //同clk_1p536m
-    output       HP_WS    , //左右声道切换信号，低电平对应左声道
+    output       HP_WS    , //PT8211 word select: high=left, low=right
     output       HP_DIN   , //dac串行数据输入信号
     output       PA_EN    , //音频功放使能，高电平有效
 
@@ -49,17 +51,30 @@ rom_save_sin rom_save_sin_inst(
 .data(q_w)
 );
 
+// Alternating left/right fade envelope on the 1.5 MHz audio clock:
+// gain_l = 255-fade, gain_r = fade, triangle 0..255..0 (~1.02 s/fade).
+wire [7:0] gain_l_w;
+wire [7:0] gain_r_w;
+fade_pan #(.FADE_STEP_CYCLES(FADE_STEP_CYCLES)) u_fade_pan (
+    .clk(clk_1p5m_w),
+    .rst_n(rst_n),
+    .gain_l(gain_l_w),
+    .gain_r(gain_r_w)
+);
+
 //音频DAC驱动
 pt8211_drive u_pt8211_drive_0(
-    .clk_1p536m(clk_1p5m_w),//bit时钟，每个采样点占32个clk_1p536m(左右声道各16)
+    .clk_1p536m(clk_1p5m_w),//bit clock: 16 BCK per channel word (1.5 MHz)
     .rst_n     (rst_n),//低电平有效异步复位信号
     //用户数据接口
     .idata     (q_w),
-    .req       (req_w),//数据请求信号，可接外部FIFO的读请求(为避免空读，尽量和!fifo_empty相与后作为fifo_rd)
+    .gain_l    (gain_l_w),
+    .gain_r    (gain_r_w),
+    .req       (req_w),//sample request (one pulse per 16-bit word)
     //pt8211接口
     .HP_BCK   (HP_BCK),//同clk_1p536m
-    .HP_WS    (HP_WS),//左右声道切换信号，低电平对应左声道
-    .HP_DIN   (HP_DIN)//dac串行数据输入信号
+    .HP_WS    (HP_WS),//PT8211 WS: high=left, low=right (datasheet polarity)
+    .HP_DIN   (HP_DIN)//dac serial data (two's complement, MSB first)
 );
 
 reg [23:0] counter;        //定义一个变量来计数

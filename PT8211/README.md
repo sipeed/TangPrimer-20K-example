@@ -28,28 +28,39 @@ headphone/audio output jack), 27 MHz board clock `H11`, and reset button
     negative values in two's complement, e.g. `16'd64732` = -804), read
     from a Gowin pROM clocked by 6 MHz.
   - `pt8211_drive.v`: serializes 16-bit words MSB-first on `HP_DIN`,
-    generates `HP_WS` and `HP_BCK`; requests a new ROM sample for each
-    16-bit channel word. PT8211 is LSBJ/two's-complement with MSB first and
-    **WS low = right channel / WS high = left channel** per the PT8211
-    datasheet (the upstream RTL comment says low = left; actual L/R
-    channels are therefore swapped relative to that comment).
-  - `top.v`: connects the blocks, holds `PA_EN = 1` (audio power amplifier
+    generates `HP_WS`/`HP_BCK`, requests a new ROM sample per 16-bit channel
+    word, and scales each channel by its 8-bit fade gain (signed
+    `sample * gain >> 8`). PT8211 is LSBJ/two's-complement/MSB-first with
+    **WS high = left channel / WS low = right channel** per the PT8211
+    datasheet; the RTL was fixed to match this polarity (WS goes high at
+    `b_cnt==3` for left, low at `b_cnt==19` for right; original upstream
+    code/comment had low=left).
+  - `fade_pan.v`: complementary alternating L/R fade envelope clocked by
+    the 1.5 MHz audio clock. `gain_l = 255 - fade`, `gain_r = fade`,
+    triangle `fade` 0..255..0; `FADE_STEP_CYCLES` defaults to 6000
+    (4 ms/step at 1.5 MHz -> ~1.02 s per fade, ~2.04 s full L->R->L cycle).
+    Reset starts left full (255)/right silent (0): right fades in while
+    left fades out for ~1.02 s, then reverse continuously.
+  - `top.v`: connects the blocks, exposes top-level
+    `parameter FADE_STEP_CYCLES = 6000`, holds `PA_EN = 1` (audio amplifier
     always enabled), and toggles `led` (L16) every 13,499,999 27 MHz clocks
     (~0.5 s).
 - Audio timing: `HP_BCK` = 1.5 MHz (period ~666.67 ns); 16 bit clocks per
   channel word, 32 bit clocks per stereo WS frame (~46.875 kHz frame rate).
   Decoded words follow consecutive 256-entry sine-table addresses; with
-  the sequential table read the generated tone is a full-scale ~366 Hz
-  (366.2109375 Hz = 1.5 MHz / 4096) pure sine wave, essentially identical
-  on both channels (consecutive table addresses alternate between channels,
-  a one-table-step / ~1.4 degree phase difference).
+  the sequential table read the tone is a ~366.21 Hz
+  (1.5 MHz / 4096) pure sine wave with alternating left/right fade:
+  left starts at full amplitude/right silent, right fades in as left fades
+  out over ~1.02 s, then the reverse, cycling every ~2.04 s. Both channels
+  carry the same sine with only a one-table-step / ~1.4 degree offset;
+  PA_EN=1 makes the tone loud (maximum gain 255/256, about -0.034 dB).
 - Reset input `rst_n` is the Dock reset button on **`T10`** (active-low,
   bank 3 3.3 V); the upstream CST pointed at `T3` (`T3_IOB52B_1V5`,
   1.5 V bank, not a button) and has been corrected.
-- Refreshed V1.9.12.04 build: 0 errors, 0 warnings, 0 setup/hold
-  violations; recommended prebuilt
-  [`pt8211.fs.xz`](./pt8211.fs.xz) (UserCode `0xA650`, Created
-  2026-12-30 23:58:42); original prebuilt preserved as
+- Refreshed V1.9.12.04 build (including WS polarity fix and L/R fade):
+  0 errors, 0 warnings, 0 setup/hold violations; recommended prebuilt
+  [`pt8211.fs.xz`](./pt8211.fs.xz) (UserCode `0xF0BF`, Created
+  2026-12-31 12:56:55); original prebuilt preserved as
   [`pt8211_legacy.fs.xz`](./pt8211_legacy.fs.xz) (upstream V1.9.8.09,
   UserCode `0x64B0`).
 
@@ -63,8 +74,9 @@ headphone/audio output jack), 27 MHz board clock `H11`, and reset button
 | -- impl
 |    | -- pt8211_process_config.json --> authoritative process configuration
 | -- src
-     | -- top.v                     --> PLL/CLKDIV, sine ROM, PT8211 driver, LED
-     | -- pt8211_drive.v            --> PT8211 BCK/WS/DIN serializer
+     | -- top.v                     --> PLL/CLKDIV, sine ROM, driver, fade, LED
+     | -- pt8211_drive.v            --> PT8211 BCK/WS/DIN serializer + gain scaling
+     | -- fade_pan.v                --> alternating L/R 8-bit fade envelope
      | -- rom_wave_sine.v           --> 256-entry 16-bit sine table
      | -- pinmap.cst                --> pin and IO-standard constraints
      | -- pt8211.sdc                --> clock and timing constraints
@@ -76,9 +88,10 @@ headphone/audio output jack), 27 MHz board clock `H11`, and reset button
 
 Workspace build/packaging/regeneration scripts (outside the example
 repository) are in `scripts/pt8211/`: `build.tcl`, `run_build.sh`,
-`regen_ip.sh`, `package_fs_xz.sh`, `tb_pt8211.v` (simulation testbench and
-reference hex `rom_wave_sine_ref.hex`). Build/hardware logs are kept in the
-workspace `logs/` directory.
+`regen_ip.sh`, `package_fs_xz.sh`, simulation testbenches
+`tb_pt8211.v`, `tb_pt8211_drive.v`, `tb_fade_pan.v`, `tb_pt8211_pan.v`
+and reference hex `rom_wave_sine_ref.hex`. Build/hardware logs are kept in
+the workspace `logs/` directory.
 
 ## Getting started
 
@@ -92,9 +105,11 @@ workspace `logs/` directory.
   preserved original image). Do not write Flash/SD unless intended.
 - Connect audio output/headphones or a speaker to the Dock audio jack;
   keep the volume low (the sine output can be loud). No UART or host
-  software is needed; the sine wave and LED blink start immediately after
-  configuration. Press the Dock reset button (`T10`, active-low) to reset
-  the design.
+  software is needed; the ~366 Hz sine starts immediately after
+  configuration with left channel full and right silent, then crossfades
+  to right over ~1.02 s and back repeatedly; the LED blinks at ~1 Hz.
+  Press the Dock reset button (`T10`, active-low) to reset the design
+  (left/right envelope restarts from left full/right silent).
 
 ## Pins and controls
 
@@ -113,17 +128,16 @@ Full pin definitions are in `src/pinmap.cst`; clock constraints are in
 
 ## Notes and limitations
 
-- The upstream audio RTL behavior was preserved: the sine table is a
-  256-entry 16-bit two's-complement full-scale ROM running from the 6 MHz
-  clock while the address counter and PT8211 serializer run from the
-  1.5 MHz clock; the `addr_r` connection was made explicit as
-  `addr_r[7:0]` to remove the baseline `EX3670` width warning without
-  changing the serial word sequence. The only functional board-constraint
-  correction is reset `T3` -> `T10`. Because PT8211 defines WS low =
-  right / high = left while the upstream RTL comment says low = left, the
-  left/right channel labels are swapped relative to the RTL comment; both
-  channels carry the same ~366 Hz sine with only a one-table-step offset,
-  so the audible result is a centered pure tone.
+- The sine table is a 256-entry 16-bit two's-complement full-scale ROM
+  running from the 6 MHz clock while the address counter and PT8211
+  serializer run from the 1.5 MHz clock; the `addr_r` connection was made
+  explicit as `addr_r[7:0]` to remove the baseline `EX3670` width warning
+  without changing the serial word sequence. Reset was corrected `T3` ->
+  `T10`. The follow-up RTL fix inverted WS to PT8211 polarity (high=left,
+  low=right) and added the complementary alternating L/R fade envelope;
+  `FADE_STEP_CYCLES` (default 6000 at 1.5 MHz) and the 8-bit gains are
+  linear (not equal-power), so the perceived centre level dips slightly
+  during the crossfade.
 - The original prebuilt (`pt8211_legacy.fs.xz`, V1.9.8.09, UserCode
   `0x64B0`) is preserved for rollback/comparison. The upstream project was
   built for old family id `GW2A-18/gw2a18-002`; this refresh migrates the
@@ -135,9 +149,11 @@ Full pin definitions are in `src/pinmap.cst`; clock constraints are in
   stable 1.5 MHz address crossing (see
   [Development notes.md](./Development%20notes.md)). Final timing has
   0 setup/hold violations.
-- Hardware verification completed for SRAM configuration program
-  (FT2CH, GW2A-18C, UserCode `0xA650`, Status `0x00006020`, no Flash/SD
-  writes) and RTL simulation of the serial protocol/sine table; audible
-  playback confirmation is a user bench check (be careful of volume).
+- Hardware verification: SRAM configuration program succeeded on retry
+  (FT2CH, GW2A-18C, UserCode `0xF0BF`, Status `0x00006020`, no Flash/SD
+  writes; first attempt returned UserCode 0x00000000/Status 0x00004460 and
+  a retry succeeded) plus RTL simulation of WS polarity, signed gain
+  scaling, sine table and alternating envelope; audible playback/L-R
+  panning confirmation remains a user bench check (be careful of volume).
 - Documentation (`README.md`, `Development notes.md`, `CHANGELOG.md`) is
   CC-BY-SA-4.0; original RTL and project files retain their upstream terms.
