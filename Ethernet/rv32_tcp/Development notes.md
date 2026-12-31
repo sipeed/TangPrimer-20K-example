@@ -402,8 +402,15 @@ Only SRAM programming was used; no Flash/SD writes.
   license; license text added at `src/vexriscv/LICENSE`. Source copied
   from `Litex/sipeed_tang_primer_20k/src/VexRiscv.v` (SpinalHDL v1.9.4
   generated) with local lint patch described above.
-- `fw/third_party/lwip/`: lwIP 2.2.1 subset, BSD-3-Clause;
-  `fw/third_party/lwip/COPYING` and `README.md` included.
+- `fw/third_party/lwip/`: lwIP 2.2.1 subset, BSD-3-Clause
+  (Copyright (c) 2001, 2002 Swedish Institute of Computer Science; All
+  rights reserved; additional copyright notices retained from upstream
+  source file headers where present). Full license text/conditions/
+  disclaimer in `fw/third_party/lwip/COPYING`; source release and
+  provenance in `fw/third_party/lwip/README.md` (COPYING matches the
+  official lwIP 2.2.1 text; only line endings differ). Local lwIP port/
+  config glue (`fw/lwipopts.h`, `fw/arch/cc.h`, `fw/net.c`, `fw/net.h`)
+  is project code built against the BSD-licensed stack.
 - RMII MAC approach derived from `Ethernet/verilog_UDP` (LAKKA/JA_P_S,
   Apache-2.0; see `Ethernet/verilog_UDP/LICENSE`).
 - Documentation (`README.md`, `Development notes.md`, `CHANGELOG.md`):

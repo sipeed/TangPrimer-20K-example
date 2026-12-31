@@ -348,9 +348,23 @@ The heartbeat toggles every 500 ms.
   DHCP tries; the LAN used for the default test provided DHCP.
 - No Flash/SD writes were used for hardware verification; only SRAM
   programming was performed.
-- Attribution: VexRiscv is MIT-licensed (`src/vexriscv/LICENSE`, copyright
-  Spinal HDL contributors), lwIP 2.2.1 is BSD-3-Clause
-  (`fw/third_party/lwip/COPYING`), and the RMII MAC approach is derived
-  from the Apache-2.0 `Ethernet/verilog_UDP` example by LAKKA/JA_P_S. The
+
+## License and attribution
+
+- **VexRiscv**: MIT license, copyright Spinal HDL contributors; license
+  text in `src/vexriscv/LICENSE` (local synthesis-lint patch documented in
+  Development notes).
+- **lwIP 2.2.1 subset**: BSD-3-Clause, copyright (c) 2001, 2002 Swedish
+  Institute of Computer Science, all rights reserved; additional copyright
+  notices in individual upstream files are retained where present. Full
+  BSD-3-Clause conditions and disclaimer are in
+  `fw/third_party/lwip/COPYING`; source/version details are in
+  `fw/third_party/lwip/README.md`. Local lwIP port/configuration glue
+  (`fw/lwipopts.h`, `fw/arch/cc.h`, `fw/net.c`, `fw/net.h`) is project
+  code built against the BSD-licensed lwIP stack.
+- **RMII MAC approach**: derived from the Apache-2.0 `Ethernet/verilog_UDP`
+  example by LAKKA/JA_P_S (see `Ethernet/verilog_UDP/LICENSE`). The
   original `Ethernet/verilog_UDP` project is unchanged apart from adding
   top-level `IP_ADR`/`MAC_ADR` parameters.
+- **Project documentation** (`README.md`, `Development notes.md`,
+  `CHANGELOG.md`, `Build and firmware guide.md`): CC-BY-SA-4.0.

@@ -91,7 +91,9 @@ The upstream baseline of this repository directory is commit
     - `fw/minilibc.c`, `fw/console.c`, `fw/arch/cc.h`, `fw/console.h`:
       freestanding C runtime helpers and debug console output.
     - `fw/third_party/lwip/`: vendored lwIP 2.2.1 source subset
-      (BSD-3-Clause, `COPYING` + `README.md` included).
+      (BSD-3-Clause; `COPYING` + `README.md` included; copyright (c) 2001,
+      2002 Swedish Institute of Computer Science, all rights reserved;
+      upstream per-file copyright headers retained where present).
 - Docs `Ethernet/rv32_tcp/README.md`, `Development notes.md`,
   `Build and firmware guide.md` and this `CHANGELOG.md` (SPDX
   `CC-BY-SA-4.0`). The build guide documents RV32 soft-core/firmware

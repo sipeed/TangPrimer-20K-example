@@ -8,7 +8,11 @@ This directory contains two Ethernet projects for the Tang Primer 20K
 - [`rv32_tcp/`](./rv32_tcp/README.md) — new bare-metal RV32 VexRiscv +
   lwIP 2.2.1 + DDR3 demo with DHCP, AutoIP (`169.254.x.x`) fallback, ICMP
   ping, TCP echo (port 7), HTTP status page (port 80) and UDP echo (port
-  12345). See [rv32_tcp/README.md](./rv32_tcp/README.md),
+  12345). Licensing: VexRiscv MIT (`rv32_tcp/src/vexriscv/LICENSE`),
+  lwIP 2.2.1 BSD-3-Clause (`rv32_tcp/fw/third_party/lwip/COPYING`,
+  copyright (c) 2001, 2002 Swedish Institute of Computer Science), RMII
+  MAC approach derived from Apache-2.0 `verilog_UDP`. See
+  [rv32_tcp/README.md](./rv32_tcp/README.md),
   [rv32_tcp/Development notes.md](./rv32_tcp/Development%20notes.md) and
   [rv32_tcp/CHANGELOG.md](./rv32_tcp/CHANGELOG.md).
 - [`verilog_UDP/udp_18k/`](./verilog_UDP/udp_18k/udp_18k.gprj) — UDP/ARP
