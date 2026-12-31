@@ -92,3 +92,21 @@ lossless `pt8211.fs.xz` (11,008 bytes, SHA-256 `c06c8560...`).
   `logs/pt8211_program_20261230_235921.log`, UserCode `0x0000A650`,
   Status `0x00006020`; no Flash/SD writes. Audible playback confirmation
   (low volume) pending user bench check.
+
+## [2026-12-31] - Clarify PT8211 audio format, expected tone and channel polarity
+
+### Changed
+
+- `PT8211/README.md` and `PT8211/Development notes.md`: corrected the sine
+  ROM description to 16-bit two's-complement full scale (±32767, e.g.
+  `16'd64732` = -804) rather than unsigned; documented the derived audible
+  output as a continuous full-scale ~366.21 Hz pure sine (93.75 kHz word
+  rate / 256 entries, period 2.7307 ms) with LED ~1 Hz blink.
+- Documented PT8211 datasheet LSBJ format (two's complement, MSB-first,
+  DIN latched on BCK rising edge, WS low = right / high = left);
+  noted that the upstream RTL comment says low = left so actual L/R
+  channels are swapped relative to that comment, but both channels carry
+  the same sine with only a 1.40625 degree / one-table-step offset, so the
+  audible result is effectively a centered single tone. No RTL/logic,
+  build, prebuilt or hardware-program behavior changed.
+- Updated top-level README PT8211 section with expected-tone/channel note.

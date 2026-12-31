@@ -305,8 +305,11 @@ regenerated rPLL (27->6 MHz) and CLKDIV (/4->1.5 MHz) wrappers, fixed RTL
 width warning, corrected reset pin `T3`->`T10`, aligned CST IO standards/banks
 (H11 bank0 2.5 V, audio/LED bank1 2.5 V, T10 bank3 3.3 V), added SDC for
 27 MHz/6 MHz/1.5 MHz clocks with 0 warnings / 0 timing violations.
-Recommended prebuilt [`pt8211.fs.xz`](./PT8211/pt8211.fs.xz) (UserCode
-`0xA650`); preserved upstream prebuilt
+Expected audio output is a continuous full-scale ~366.21 Hz pure sine tone
+(LED blinks at ~1 Hz; PT8211 WS low=right/high=left per datasheet while
+upstream RTL comment says low=left, so channels are swapped relative to the
+comment but both carry the same tone). Recommended prebuilt
+[`pt8211.fs.xz`](./PT8211/pt8211.fs.xz) (UserCode `0xA650`); preserved upstream prebuilt
 [`pt8211_legacy.fs.xz`](./PT8211/pt8211_legacy.fs.xz) (V1.9.8.09, UserCode
 `0x000064B0`). See [PT8211/README.md](./PT8211/README.md),
 [Development notes.md](./PT8211/Development%20notes.md) and

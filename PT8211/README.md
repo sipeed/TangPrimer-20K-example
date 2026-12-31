@@ -23,19 +23,26 @@ headphone/audio output jack), 27 MHz board clock `H11`, and reset button
   - `Gowin_CLKDIV` (CLKDIV 1.0, V1.9.12.04 regenerated): /4 -> 1.5 MHz
     bit clock `HP_BCK` (6 MHz / 4; earlier comments called this "1.536 MHz
     approximate", actual is 1.5 MHz).
-  - `rom_wave_sine.v` (`rom_save_sin`): 256-entry, 16-bit unsigned sine
-    table (0..64732) read from a Gowin pROM, clocked by 6 MHz.
+  - `rom_wave_sine.v` (`rom_save_sin`): 256-entry, 16-bit two's-complement
+    sine table with full-scale amplitude ±32767 (literals above 32767 are
+    negative values in two's complement, e.g. `16'd64732` = -804), read
+    from a Gowin pROM clocked by 6 MHz.
   - `pt8211_drive.v`: serializes 16-bit words MSB-first on `HP_DIN`,
-    generates `HP_WS` (low = left channel, high = right channel) and
-    `HP_BCK`; requests a new ROM sample for each 16-bit channel word.
+    generates `HP_WS` and `HP_BCK`; requests a new ROM sample for each
+    16-bit channel word. PT8211 is LSBJ/two's-complement with MSB first and
+    **WS low = right channel / WS high = left channel** per the PT8211
+    datasheet (the upstream RTL comment says low = left; actual L/R
+    channels are therefore swapped relative to that comment).
   - `top.v`: connects the blocks, holds `PA_EN = 1` (audio power amplifier
     always enabled), and toggles `led` (L16) every 13,499,999 27 MHz clocks
     (~0.5 s).
 - Audio timing: `HP_BCK` = 1.5 MHz (period ~666.67 ns); 16 bit clocks per
   channel word, 32 bit clocks per stereo WS frame (~46.875 kHz frame rate).
   Decoded words follow consecutive 256-entry sine-table addresses; with
-  the sequential table read the generated tone is about ~366 Hz (derived
-  from 1.5 MHz / (32 x 128)).
+  the sequential table read the generated tone is a full-scale ~366 Hz
+  (366.2109375 Hz = 1.5 MHz / 4096) pure sine wave, essentially identical
+  on both channels (consecutive table addresses alternate between channels,
+  a one-table-step / ~1.4 degree phase difference).
 - Reset input `rst_n` is the Dock reset button on **`T10`** (active-low,
   bank 3 3.3 V); the upstream CST pointed at `T3` (`T3_IOB52B_1V5`,
   1.5 V bank, not a button) and has been corrected.
@@ -96,7 +103,7 @@ workspace `logs/` directory.
 | `clk` | `H11` | LVCMOS25, bank 0 at 2.5 V | 27 MHz board oscillator |
 | `rst_n` | `T10` | LVCMOS33, bank 3 at 3.3 V | Reset button (active-low; `SSPI=true`) |
 | `HP_BCK` | `N15` | LVCMOS25, bank 1 at 2.5 V, DRIVE=8 | PT8211 bit clock (1.5 MHz from CLKDIV) |
-| `HP_WS` | `P16` | LVCMOS25, bank 1 at 2.5 V, DRIVE=8 | Word select (low left / high right) |
+| `HP_WS` | `P16` | LVCMOS25, bank 1 at 2.5 V, DRIVE=8 | Word select (PT8211: low = right / high = left) |
 | `HP_DIN` | `P15` | LVCMOS25, bank 1 at 2.5 V, DRIVE=8 | PT8211 serial data (MSB-first) |
 | `PA_EN` | `R16` | LVCMOS25, bank 1 at 2.5 V, DRIVE=8 | Audio power amplifier enable (tied high) |
 | `led` | `L16` | LVCMOS25, bank 1 at 2.5 V, DRIVE=8 | Board LED, toggles every ~0.5 s |
@@ -107,11 +114,16 @@ Full pin definitions are in `src/pinmap.cst`; clock constraints are in
 ## Notes and limitations
 
 - The upstream audio RTL behavior was preserved: the sine table is a
-  256-entry ROM running from the 6 MHz clock while the address counter and
-  PT8211 serializer run from the 1.5 MHz clock; the `addr_r` connection was
-  made explicit as `addr_r[7:0]` to remove the baseline `EX3670` width
-  warning without changing the serial word sequence. The only functional
-  board-constraint correction is reset `T3` -> `T10`.
+  256-entry 16-bit two's-complement full-scale ROM running from the 6 MHz
+  clock while the address counter and PT8211 serializer run from the
+  1.5 MHz clock; the `addr_r` connection was made explicit as
+  `addr_r[7:0]` to remove the baseline `EX3670` width warning without
+  changing the serial word sequence. The only functional board-constraint
+  correction is reset `T3` -> `T10`. Because PT8211 defines WS low =
+  right / high = left while the upstream RTL comment says low = left, the
+  left/right channel labels are swapped relative to the RTL comment; both
+  channels carry the same ~366 Hz sine with only a one-table-step offset,
+  so the audible result is a centered pure tone.
 - The original prebuilt (`pt8211_legacy.fs.xz`, V1.9.8.09, UserCode
   `0x64B0`) is preserved for rollback/comparison. The upstream project was
   built for old family id `GW2A-18/gw2a18-002`; this refresh migrates the

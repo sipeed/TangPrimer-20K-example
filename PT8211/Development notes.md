@@ -52,11 +52,20 @@ Toolchain: pinned Gowin EDA **V1.9.12.04 (89079)**
     `CLKOUT_BYPASS="false"`, unused CLKOUTP/D/D3, no lock -> 6 MHz output.
   - CLKDIV `Gowin_CLKDIV`: `DIV_MODE="4"`, `GSREN="false"` -> 1.5 MHz
     from 6 MHz.
-  - RTL: `rom_save_sin` is a 256-entry 16-bit unsigned sine table
-    (values 0..64732); `pt8211_drive` shifts 16-bit words MSB-first on
-    `HP_DIN`, toggles `HP_WS` low at b_cnt==3 and high at b_cnt==19,
-    `HP_BCK` = 1.5 MHz; `addr_r` is 10-bit and increments on `req_w`;
-    `PA_EN=1`; `led` toggles every 13,499,999 27 MHz clocks (~0.5 s).
+  - RTL: `rom_save_sin` is a 256-entry 16-bit two's-complement sine table
+    with full-scale amplitude ±32767 (literals above 32767 represent
+    negative values in two's complement, e.g. 16'd64732 = -804);
+    `pt8211_drive` shifts 16-bit words MSB-first on `HP_DIN`, toggles
+    `HP_WS` low at b_cnt==3 and high at b_cnt==19, `HP_BCK` = 1.5 MHz;
+    `addr_r` is 10-bit and increments on `req_w`; `PA_EN=1`; `led`
+    toggles every 13,499,999 27 MHz clocks (~0.5 s).
+  - PT8211 datasheet (V1.7): LSBJ/Japanese format, DIN latched on BCK
+    rising edge, two's complement MSB-first, WS low = right input register
+    and WS high = left input register. The upstream RTL comment says low =
+    left, so actual hardware channels are swapped relative to that
+    comment; with both channels carrying consecutive samples of the same
+    sine (one-table-step/1.40625 degree offset), the audible result is a
+    centered ~366.21 Hz tone.
 
 ## Changes made
 
@@ -170,11 +179,19 @@ Toolchain: pinned Gowin EDA **V1.9.12.04 (89079)**
   (Initial startup samples before 3 us are ignored because PLL/CLKDIV
   outputs are not yet stable; real hardware relies on configuration/GSR
   and reset button.)
-- Derated/derived audio behavior: 1.5 MHz BCK / (16 bits x 2 channels) =
-  46.875 kHz WS frame rate; sequential table read across channel words
-  produces an effective ~366 Hz sine tone (1.5 MHz / (32 x 128)); the
-  upstream implementation distributes consecutive table addresses across
-  left/right words and was preserved.
+- Derived audio behavior: 1.5 MHz BCK / (16 bits x 2 channels) =
+  46.875 kHz WS frame rate, 93.75 kHz channel-word update rate (16 BCK per
+  word); one table address per word over 256 entries gives
+  f = 93.75 kHz / 256 = 366.2109375 Hz (period 2.7307 ms, ~17.8 cents below
+  F#4). The table is a 16-bit two's-complement sine of full-scale ±32767
+  (max approximation error < 1 LSB); consecutive table addresses alternate
+  between the two channels (left/right both ~366.21 Hz, one table-step
+  phase difference 1.40625 degrees), and PT8211 updates both channel
+  registers together after both are settled. The upstream implementation
+  distributes consecutive table addresses across left/right words and was
+  preserved; the sound should be a continuous full-scale ~366 Hz pure sine
+  tone, loud with PA_EN=1 and no envelope/melody, plus the LED at ~1 Hz
+  blink (0.5 s toggle).
 
 ## Final build evidence (pinned V1.9.12.04)
 
