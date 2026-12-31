@@ -308,6 +308,17 @@ startup samples (<3 us) are ignored in protocol tests.
 - Physical audio output (alternating L/R ~366 Hz sine fade/polarity) was
   not captured by the host; audible confirmation with low volume remains
   a user bench check.
+- 2026-12-31 direct-headphone check: user confirmed audible output from
+  the Dock audio jack using the legacy `0x64B0` image loaded in SRAM
+  (program log `logs/pt8211_legacy_program_20261231_162929.log`,
+  UserCode `0x000064B0`, Status `0x00006020`, no Flash/SD writes; expected
+  ~366 Hz steady sine, LED blinking). This confirms the PT8211 DAC,
+  amplifier and AC-coupled output path work. The new `0xF0BF` image
+  (WS polarity fix + alternating L/R fade) remains build/simulation/
+  SRAM-program verified but has not yet been auditioned on headphones.
+  Earlier host combo-jack capture attempts were inconclusive because the
+  PC-side capture path also failed in a PC-only loopback test; see
+  workspace `HANDOFF-20261231.md`.
 
 ## Hygiene notes
 

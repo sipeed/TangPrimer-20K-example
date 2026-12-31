@@ -170,3 +170,20 @@ lossless `pt8211.fs.xz` (11,008 bytes, SHA-256 `c06c8560...`).
   succeeded log `logs/pt8211_pan_retry_program_20261231_125937.log` rc=0
   UserCode `0x0000F0BF` Status `0x00006020`, no Flash/SD writes. Audible
   L/R fade/polarity confirmation remains user bench check (low volume).
+
+## [2026-12-31] - Record direct-headphone audio confirmation
+
+### Verified
+
+- Direct-headphone bench test on the Dock audio jack (`J10`) confirmed
+  audible output from the legacy `0x64B0` image currently loaded in SRAM
+  (`pt8211_legacy.fs.xz`; program log
+  `logs/pt8211_legacy_program_20261231_162929.log`, UserCode `0x000064B0`,
+  Status `0x00006020`, no Flash/SD writes; expected ~366 Hz steady sine).
+  This confirms the board PT8211 DAC, amplifier and AC-coupled output path
+  work.
+- The new `0xF0BF` image (WS polarity fix + alternating L/R fade) remains
+  build/simulation/SRAM-program verified but its audible fade/panning
+  result has not yet been confirmed on headphones. Earlier host combo-jack
+  capture attempts were inconclusive because the PC-side capture path also
+  failed in a PC-only loopback test; see workspace `HANDOFF-20261231.md`.
