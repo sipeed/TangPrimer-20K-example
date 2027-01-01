@@ -153,10 +153,13 @@ Full pin definitions are in `src/pinmap.cst`; clock constraints are in
   (FT2CH, GW2A-18C, UserCode `0xF0BF`, Status `0x00006020`, no Flash/SD
   writes; first attempt returned UserCode 0x00000000/Status 0x00004460 and
   a retry succeeded) plus RTL simulation of WS polarity, signed gain
-  scaling, sine table and alternating envelope. A direct-headphone test on
-  the Dock audio jack confirmed audible output from the currently loaded
-  legacy `0x64B0` image (expected ~366 Hz steady sine), confirming the
-  board audio path works; the new `0xF0BF` fade/pan image has not yet been
-  auditioned on headphones (be careful of volume).
+  scaling, sine table and alternating envelope. Direct-headphone tests on
+  the Dock audio jack confirmed audible output from the legacy `0x64B0`
+  image (expected ~366 Hz steady sine) and, after SRAM-loading the
+  refreshed `0xF0BF` image on 2027-01-02 (location `12433`, UserCode
+  `0x0000F0BF`, Status `0x00006020`, raw `.fs` SHA-256
+  `31100d7689436e4d5b59b6cb9be3bfc31b0767f83e040b6aa907ef5293cef251`),
+  user-confirmed correct audible left/right alternating fade/panning
+  (~1.02 s/fade, ~2.04 s cycle; be careful of volume).
 - Documentation (`README.md`, `Development notes.md`, `CHANGELOG.md`) is
   CC-BY-SA-4.0; original RTL and project files retain their upstream terms.

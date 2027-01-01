@@ -315,9 +315,9 @@ at ~1 Hz). Recommended prebuilt
 [`pt8211.fs.xz`](./PT8211/pt8211.fs.xz) (UserCode `0xF0BF`); preserved upstream
 prebuilt [`pt8211_legacy.fs.xz`](./PT8211/pt8211_legacy.fs.xz) (V1.9.8.09,
 UserCode `0x000064B0`). Hardware verification: direct-headphone playback on the
-Dock audio jack confirmed audible output with the legacy `0x64B0` image; the
-refreshed `0xF0BF` fade/pan image is build/simulation/SRAM-program verified
-and awaiting an audible panning check. See [PT8211/README.md](./PT8211/README.md),
+Dock audio jack confirmed audible output with both the legacy `0x64B0` image
+and the refreshed `0xF0BF` image (user confirmed the alternating left/right
+fade/panning, ~1.02 s/fade, ~2.04 s cycle). See [PT8211/README.md](./PT8211/README.md),
 [Development notes.md](./PT8211/Development%20notes.md) and
 [CHANGELOG.md](./PT8211/CHANGELOG.md). **Be careful of the volume — the
 output can be loud.**

@@ -187,3 +187,23 @@ lossless `pt8211.fs.xz` (11,008 bytes, SHA-256 `c06c8560...`).
   result has not yet been confirmed on headphones. Earlier host combo-jack
   capture attempts were inconclusive because the PC-side capture path also
   failed in a PC-only loopback test; see workspace `HANDOFF-20261231.md`.
+
+## [2027-01-02] - Confirm refreshed `0xF0BF` fade/pan image on headphones
+
+### Verified
+
+- Decompressed `PT8211/pt8211.fs.xz` (raw `.fs` 7,261,998 bytes, SHA-256
+  `31100d7689436e4d5b59b6cb9be3bfc31b0767f83e040b6aa907ef5293cef251`)
+  and loaded with SRAM Program only via `scripts/uart/board_sram_program.sh`
+  (FT2CH location `12433`, GW2A-18C `0x0000081B`, no Flash/SD writes; log
+  `logs/pt8211_pan_confirm_program_20270102_003949.log`, SHA-256
+  `08a2c02ef46429cf041f1314ff417470a076c8a6ee6af5459d63e8bb166923fc`,
+  rc=0, UserCode `0x0000F0BF`, Status `0x00006020`).
+- User confirmed on headphones that the audible output is correct,
+  including the left/right alternating fade envelope (~1.02 s/fade,
+  ~2.04 s full L->R->L cycle). Together with the earlier legacy
+  `0x64B0` direct-headphone check, PT8211 audio output and the WS
+  polarity/fade implementation are now hardware-verified.
+- Updated `PT8211/README.md`, `PT8211/Development notes.md`,
+  top-level `README.md` and workspace handoff/worklog with the
+  confirmation.

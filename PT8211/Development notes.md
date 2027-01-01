@@ -313,12 +313,22 @@ startup samples (<3 us) are ignored in protocol tests.
   (program log `logs/pt8211_legacy_program_20261231_162929.log`,
   UserCode `0x000064B0`, Status `0x00006020`, no Flash/SD writes; expected
   ~366 Hz steady sine, LED blinking). This confirms the PT8211 DAC,
-  amplifier and AC-coupled output path work. The new `0xF0BF` image
-  (WS polarity fix + alternating L/R fade) remains build/simulation/
-  SRAM-program verified but has not yet been auditioned on headphones.
-  Earlier host combo-jack capture attempts were inconclusive because the
-  PC-side capture path also failed in a PC-only loopback test; see
-  workspace `HANDOFF-20261231.md`.
+  amplifier and AC-coupled output path work. Earlier host combo-jack
+  capture attempts were inconclusive because the PC-side capture path
+  also failed in a PC-only loopback test; see workspace
+  `HANDOFF-20261231.md`.
+- 2027-01-02 refreshed-image direct-headphone check: decompressed
+  `PT8211/pt8211.fs.xz` to raw `.fs` (7,261,998 bytes, SHA-256
+  `31100d7689436e4d5b59b6cb9be3bfc31b0767f83e040b6aa907ef5293cef251`)
+  and ran SRAM Program only via `scripts/uart/board_sram_program.sh`
+  (FT2CH location `12433`, GW2A-18C `0x0000081B`, no Flash/SD writes; log
+  `logs/pt8211_pan_confirm_program_20270102_003949.log` SHA-256
+  `08a2c02ef46429cf041f1314ff417470a076c8a6ee6af5459d63e8bb166923fc`,
+  rc=0, UserCode `0x0000F0BF`, Status `0x00006020`). User confirmed the
+  audible output is correct, including the left/right alternating fade
+  envelope (~1.02 s/fade, ~2.04 s full cycle). Both PT8211 output content
+  and the WS polarity/fade implementation are now hardware-confirmed on
+  the Dock audio jack.
 
 ## Hygiene notes
 
